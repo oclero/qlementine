@@ -67,6 +67,10 @@ Sheet::Sheet(QWidget* parent)
   : QDialog(parent) {
   setWindowFlag(Qt::FramelessWindowHint, true);
   setWindowFlag(Qt::NoDropShadowWindowHint, true);
+#ifdef __APPLE__
+  // The system hides tool windows while the application is inactive, rather than keeping them above other applications.
+  setWindowFlag(Qt::Tool, true);
+#endif
   setAttribute(Qt::WA_TranslucentBackground, true);
   setModal(true);
 
