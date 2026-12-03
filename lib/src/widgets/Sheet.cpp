@@ -33,6 +33,11 @@ constexpr auto dropShadowAlpha = 48;
 constexpr auto backdropScaleFactor = 2;
 constexpr auto backdropBlurRadius = 3.;
 
+bool isWindowOpacitySupported() {
+  // The Wayland platform plugin doesn't support window opacity.
+  return !QApplication::platformName().startsWith(QLatin1String("wayland"));
+}
+
 class SheetOverlay : public QWidget {
 public:
   SheetOverlay(const QPixmap& backdrop, QWidget* parent)
@@ -96,7 +101,9 @@ Sheet::Sheet(QWidget* parent)
   _opacityAnimation->setDuration(style()->styleHint(QStyle::SH_Widget_Animation_Duration));
   QObject::connect(_opacityAnimation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
     const auto opacity = value.toDouble();
-    setWindowOpacity(opacity);
+    if (isWindowOpacitySupported()) {
+      setWindowOpacity(opacity);
+    }
     if (_overlay) {
       static_cast<SheetOverlay*>(_overlay.data())->setOpacity(opacity);
     }
@@ -302,7 +309,9 @@ void Sheet::showEvent(QShowEvent* evt) {
   }
 
   if (_opacityAnimation->duration() > 0) {
-    setWindowOpacity(0.);
+    if (isWindowOpacitySupported()) {
+      setWindowOpacity(0.);
+    }
     _opacityAnimation->start();
   } else if (_overlay) {
     static_cast<SheetOverlay*>(_overlay.data())->setOpacity(1.);

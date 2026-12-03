@@ -38,6 +38,7 @@ New features:
 Bugfixes:
 
 - Fix `Popover` background and border colors not following theme changes. They now default to the theme's menu background and border colors.
+- Fix `Popover` printing a warning on every animation frame on Wayland, which doesn't support window opacity: the opacity animation is disabled there.
 - Fix `Popover` drop shadow having a hard edge on macOS: it is now drawn by Qlementine on every platform, instead of by the system.
 - Fix `NotificationBadge` not rendering correctly in a toolbar.
 - Fix a crash in `LineEditButtonEventFilter` when switching from Qlementine to a non-Qlementine style.
