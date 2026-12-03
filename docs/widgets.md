@@ -38,6 +38,12 @@ Improves `QCommandLinkButton` by supporting the `icon` property of `QAbstractBut
 
 ![CommandLinkButton](assets/images/widgets/commandlinkbutton.png)
 
+## EmptyState
+
+A placeholder to show when there is no content to display, such as an empty list. It stacks an icon (`setIcon()`, 48×48 by default, see `setIconSize()`), a title with the H4 text role (`setTitle()`) and a word-wrapped description with the Subtitle text role (`setDescription()`), centered vertically. Each element is hidden while it is empty. Child widgets added to it, such as a button to create the first item, are placed under the description and centered horizontally, which also works when the `EmptyState` is used as a container in Qt Designer.
+
+![EmptyState](assets/images/widgets/emptystate.png)
+
 ## Expander
 
 Container that allows to hide/show its content with a nice height animation.

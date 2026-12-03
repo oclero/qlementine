@@ -13,6 +13,8 @@ New features:
 - Add `RankingControl` widget, a row of stars to rank something with optional half steps.
 - Add `PageDots` widget, a row of dots showing the current page among a number of pages.
 - Add `IconSelector` widget, a `PopoverButton` that opens a searchable grid of SVG icons (the 16px qlementine-icons by default) and stores the selected icon as its resource path.
+- Add `TextRole::Subtitle`, the regular font and size with the dimmed color of `TextRole::Caption`.
+- Add `EmptyState` widget, a placeholder for when there is no content, with an icon, a title, a description and optional child widgets such as buttons.
 - Add `FlowLayout`, a layout that wraps its items to the next row when the width is exceeded.
 - Add `TitleBar` widget, a themed title bar that is part of the window content. It draws the minimize, maximize, close and menu caption buttons when the platform doesn't provide them, and hosts an optional content widget (menu bar, search field, etc.).
 - Add `TitleBar::setHitTestVisible()` to choose which child widgets are interactive and which can drag the window. Display-only widgets and plain containers are draggable by default. `QTabBar`, `QMenuBar`, `QToolBar`, `NavigationBar` and `SegmentedControl` are draggable only in their empty space.

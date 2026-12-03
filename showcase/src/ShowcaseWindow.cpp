@@ -19,6 +19,7 @@
 #include <oclero/qlementine/widgets/Switch.hpp>
 #include <oclero/qlementine/widgets/StatusBadgeWidget.hpp>
 #include <oclero/qlementine/widgets/ColorButton.hpp>
+#include <oclero/qlementine/widgets/EmptyState.hpp>
 #include <oclero/qlementine/widgets/IconSelector.hpp>
 #include <oclero/qlementine/widgets/IconWidget.hpp>
 #include <oclero/qlementine/widgets/AboutDialog.hpp>
@@ -851,6 +852,14 @@ struct ShowcaseWindow::Impl {
               makeThemedIcon(Icons16::Action_Export, appStyle()->theme().iconSizeMedium), "Command link",
               getDummyText(4, 6), groupBox);
             groupBoxLayout->addWidget(commandLinkButton);
+          }
+          {
+            auto* emptyState = new EmptyState(groupBox);
+            emptyState->setIcon(makeThemedIcon(Icons16::Misc_Inbox, emptyState->iconSize()));
+            emptyState->setTitle("No Messages");
+            emptyState->setDescription("New messages will appear here once you receive them.");
+            new QPushButton("Refresh", emptyState);
+            groupBoxLayout->addWidget(emptyState);
           }
           {
             auto* expander = new Expander(groupBox);

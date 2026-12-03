@@ -15,6 +15,7 @@
 #include <oclero/qlementine/widgets/AboutDialog.hpp>
 #include <oclero/qlementine/widgets/ColorEditor.hpp>
 #include <oclero/qlementine/widgets/CommandLinkButton.hpp>
+#include <oclero/qlementine/widgets/EmptyState.hpp>
 #include <oclero/qlementine/widgets/Expander.hpp>
 #include <oclero/qlementine/widgets/FlowLayout.hpp>
 #include <oclero/qlementine/widgets/IconWidget.hpp>
@@ -1443,6 +1444,20 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
     windowContentLayout->addWidget(disabledRankingControl);
   }
 
+  void setupUI_emptyState() {
+    auto* emptyState = new EmptyState(windowContent);
+    emptyState->setIcon(getTestQIcon({ 24, 24 }));
+    emptyState->setTitle("No Items");
+    emptyState->setDescription("Items you add will appear here.");
+    new QPushButton("Add Item", emptyState);
+    windowContentLayout->addWidget(emptyState);
+
+    auto* textOnlyEmptyState = new EmptyState(windowContent);
+    textOnlyEmptyState->setTitle("No Results");
+    textOnlyEmptyState->setDescription("Try searching for something else.");
+    windowContentLayout->addWidget(textOnlyEmptyState);
+  }
+
   void setupUI_aboutDialog() {
     auto* dialog = new AboutDialog(windowContent);
     dialog->setWindowTitle(QString("About %1").arg(QApplication::applicationDisplayName()));
@@ -2145,6 +2160,7 @@ SandboxWindow::SandboxWindow(ThemeManager* themeManager, QWidget* parent)
     // _impl->setupUI_flowLayout();
     // _impl->setupUI_pageDots();
     // _impl->setupUI_rankingControl();
+    // _impl->setupUI_emptyState();
     // _impl->setupUI_aboutDialog();
     // _impl->setupUI_notificationBadge();
     // _impl->setupUI_unifiedWindow();
