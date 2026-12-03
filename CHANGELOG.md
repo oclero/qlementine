@@ -37,6 +37,7 @@ New features:
 
 Bugfixes:
 
+- Fix `Popover` background and border colors not following theme changes. They now default to the theme's menu background and border colors.
 - Fix `NotificationBadge` not rendering correctly in a toolbar.
 - Fix a crash in `LineEditButtonEventFilter` when switching from Qlementine to a non-Qlementine style.
 - Fix a crash when switching from Qlementine to a non-Qlementine style while a combo box popup's delegate outlived the style.

@@ -129,13 +129,15 @@ protected:
   void hideEvent(QHideEvent* evt) override;
   void paintEvent(QPaintEvent* evt) override;
   void resizeEvent(QResizeEvent* evt) override;
+  void changeEvent(QEvent* evt) override;
   bool eventFilter(QObject* watched, QEvent* evt) override;
 
 private:
   QMargins shadowMargins() const;
-  void updateDefaultButton();
+  void updateButtons();
 
   QVBoxLayout* _layout{ nullptr };
+  QVBoxLayout* _bodyLayout{ nullptr };
   Label* _titleLabel{ nullptr };
   QPointer<QWidget> _contentWidget;
   QDialogButtonBox* _buttonBox{ nullptr };

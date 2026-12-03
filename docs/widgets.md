@@ -177,7 +177,7 @@ A widget that allows to switch between a range of elements, such as seen on iOS 
 
 ## Sheet
 
-A modal `QDialog` without title bar that looks like a `Popover`: rounded corners, a drop shadow and an opacity animation when opening. Unlike a `Popover`, it doesn't close when clicking outside of it, and `exec()` waits for it to close. While it is open, its parent window is dimmed and blurred, unless `setOverlayEnabled(false)` is used. It shows an optional title (`setTitle()`), a content widget (`setContentWidget()`) and up to three buttons, laid out in the platform's order and hidden while their text is empty:
+A modal `QDialog` without title bar that looks like a `Popover`: rounded corners, a drop shadow and an opacity animation when opening. Unlike a `Popover`, it doesn't close when clicking outside of it, and `exec()` waits for it to close. While it is open, its parent window is dimmed and blurred, unless `setOverlayEnabled(false)` is used. It shows an optional title (`setTitle()`), a content widget (`setContentWidget()`) and up to three buttons in a footer, laid out in the platform's order and hidden while their text is empty:
 
 - The primary button (`setPrimaryButtonText()`) closes the sheet with `Sheet::Result::Primary`, which is `QDialog::Accepted`.
 - The secondary button (`setSecondaryButtonText()`) closes it with `Sheet::Result::Secondary`.

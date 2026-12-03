@@ -110,9 +110,7 @@ Popover::Popover(QWidget* parent)
   setWindowModality(Qt::WindowModality::NonModal);
   setFocusPolicy(Qt::FocusPolicy::NoFocus);
 
-  const auto& palette = this->palette();
-  _backgroundColor = palette.color(QPalette::ColorGroup::Active, QPalette::ColorRole::Window);
-  _borderColor = palette.color(QPalette::ColorGroup::Active, QPalette::ColorRole::Button);
+  updateThemeColors();
 
   const auto* style = this->style();
 
@@ -455,6 +453,7 @@ const QColor& Popover::backgroundColor() const {
 }
 
 void Popover::setBackgroundColor(const QColor& color) {
+  _backgroundColorOverridden = true;
   if (color != _backgroundColor) {
     _backgroundColor = color;
     Q_EMIT backgroundColorChanged();
@@ -467,6 +466,7 @@ const QColor& Popover::borderColor() const {
 }
 
 void Popover::setBorderColor(const QColor& color) {
+  _borderColorOverridden = true;
   if (color != _borderColor) {
     _borderColor = color;
     Q_EMIT borderColorChanged();
@@ -499,6 +499,34 @@ void Popover::togglePopover() {
     closePopover();
   } else {
     openPopover();
+  }
+}
+
+void Popover::changeEvent(QEvent* e) {
+  if (e->type() == QEvent::PaletteChange || e->type() == QEvent::StyleChange) {
+    updateThemeColors();
+  }
+  QWidget::changeEvent(e);
+}
+
+void Popover::updateThemeColors() {
+  // Follow the theme, unless the colors have been set explicitly.
+  const auto* qlementineStyle = qobject_cast<const QlementineStyle*>(style());
+  if (!_backgroundColorOverridden) {
+    const auto& color = qlementineStyle ? qlementineStyle->menuBackgroundColor() : palette().color(QPalette::Window);
+    if (color != _backgroundColor) {
+      _backgroundColor = color;
+      Q_EMIT backgroundColorChanged();
+      update();
+    }
+  }
+  if (!_borderColorOverridden) {
+    const auto& color = qlementineStyle ? qlementineStyle->menuBorderColor() : palette().color(QPalette::Mid);
+    if (color != _borderColor) {
+      _borderColor = color;
+      Q_EMIT borderColorChanged();
+      update();
+    }
   }
 }
 

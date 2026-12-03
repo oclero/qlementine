@@ -447,13 +447,19 @@ struct ShowcaseWindow::Impl {
         pillButton->setBadgeVisible(false);
         Sheet sheet(&owner);
         sheet.setTitle("What's New");
-        auto* changelogLabel = new Label("- Added a dark theme.\n"
+        auto* changelogLabel = new Label("**Version 2.0**\n\n"
+                                         "- Added a dark theme that follows the system appearance.\n"
                                          "- Added keyboard shortcuts for every tool.\n"
+                                         "- Added a search field to quickly find any file in the workspace.\n"
                                          "- Improved performance when opening large files.\n"
-                                         "- Fixed a crash when exporting a picture.",
+                                         "- Improved the layout of the settings window.\n"
+                                         "- Fixed a crash when exporting a picture.\n"
+                                         "- Fixed the window position not being restored at startup.",
           TextRole::Default);
         changelogLabel->setTextFormat(Qt::MarkdownText);
         changelogLabel->setWordWrap(true);
+        changelogLabel->setMinimumSize(480, 220);
+        changelogLabel->setAlignment(Qt::AlignTop | Qt::AlignLeft);
         sheet.setContentWidget(changelogLabel);
         sheet.setPrimaryButtonText("OK");
         sheet.exec();
