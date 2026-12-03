@@ -8,6 +8,7 @@
 #include <oclero/qlementine/utils/ImageUtils.hpp>
 #include <oclero/qlementine/widgets/Label.hpp>
 
+#include <QApplication>
 #include <QDialogButtonBox>
 #include <QEvent>
 #include <QPainter>
@@ -31,13 +32,6 @@ constexpr auto dropShadowOffsetY = 8.;
 constexpr auto dropShadowAlpha = 48;
 constexpr auto backdropScaleFactor = 2;
 constexpr auto backdropBlurRadius = 3.;
-
-#ifdef __APPLE__
-// The system draws the drop shadow.
-constexpr auto shouldDrawDropShadow = false;
-#else
-constexpr auto shouldDrawDropShadow = true;
-#endif
 
 class SheetOverlay : public QWidget {
 public:
@@ -67,7 +61,7 @@ private:
 Sheet::Sheet(QWidget* parent)
   : QDialog(parent) {
   setWindowFlag(Qt::FramelessWindowHint, true);
-  setWindowFlag(Qt::NoDropShadowWindowHint, shouldDrawDropShadow);
+  setWindowFlag(Qt::NoDropShadowWindowHint, true);
   setAttribute(Qt::WA_TranslucentBackground, true);
   setModal(true);
 
@@ -272,7 +266,12 @@ void Sheet::showEvent(QShowEvent* evt) {
   // QDialogButtonBox makes its first accept button the default one when shown.
   updateButtons();
 
+  // Cover the Sheet that is already open, if any, rather than the parent window.
   auto* window = parentWidget() ? parentWidget()->window() : nullptr;
+  auto* openSheet = qobject_cast<Sheet*>(QApplication::activeModalWidget());
+  if (openSheet && openSheet != this) {
+    window = openSheet;
+  }
   if (_overlayEnabled && window && !_overlay) {
     const auto snapshot = window->grab();
     const auto blurredSnapshot = getBlurredPixmap(
@@ -333,25 +332,23 @@ void Sheet::paintEvent(QPaintEvent*) {
   QPainter p(this);
   p.setRenderHint(QPainter::Antialiasing, true);
 
-  // Drop shadow.
-  if (shouldDrawDropShadow) {
-    if (_shadowPixmap.isNull()) {
-      const auto pixelRatio = devicePixelRatioF();
-      QPixmap framePixmap((frameRect.size() * pixelRatio).toSize());
-      framePixmap.setDevicePixelRatio(pixelRatio);
-      framePixmap.fill(Qt::transparent);
-      {
-        QPainter framePainter(&framePixmap);
-        framePainter.setRenderHint(QPainter::Antialiasing, true);
-        framePainter.setPen(Qt::NoPen);
-        framePainter.setBrush(Qt::black);
-        framePainter.drawRoundedRect(QRectF(QPointF(0., 0.), frameRect.size()), frameRadius, frameRadius);
-      }
-      _shadowPixmap = getDropShadowPixmap(framePixmap, dropShadowRadius, QColor(0, 0, 0, dropShadowAlpha));
+  // Drop shadow, drawn instead of the system one, which has a hard edge on translucent windows.
+  if (_shadowPixmap.isNull()) {
+    const auto pixelRatio = devicePixelRatioF();
+    QPixmap framePixmap((frameRect.size() * pixelRatio).toSize());
+    framePixmap.setDevicePixelRatio(pixelRatio);
+    framePixmap.fill(Qt::transparent);
+    {
+      QPainter framePainter(&framePixmap);
+      framePainter.setRenderHint(QPainter::Antialiasing, true);
+      framePainter.setPen(Qt::NoPen);
+      framePainter.setBrush(Qt::black);
+      framePainter.drawRoundedRect(QRectF(QPointF(0., 0.), frameRect.size()), frameRadius, frameRadius);
     }
-    const auto shadowPadding = blurRadiusNecessarySpace(dropShadowRadius);
-    p.drawPixmap(frameRect.topLeft() + QPointF(-shadowPadding, -shadowPadding + dropShadowOffsetY), _shadowPixmap);
+    _shadowPixmap = getDropShadowPixmap(framePixmap, dropShadowRadius, QColor(0, 0, 0, dropShadowAlpha));
   }
+  const auto shadowPadding = blurRadiusNecessarySpace(dropShadowRadius);
+  p.drawPixmap(frameRect.topLeft() + QPointF(-shadowPadding, -shadowPadding + dropShadowOffsetY), _shadowPixmap);
 
   // Background.
   QPainterPath framePath;
@@ -410,9 +407,6 @@ bool Sheet::eventFilter(QObject* watched, QEvent* evt) {
 }
 
 QMargins Sheet::shadowMargins() const {
-  if (!shouldDrawDropShadow) {
-    return {};
-  }
   const auto spaceForShadow = blurRadiusNecessarySpace(dropShadowRadius);
   return {
     spaceForShadow,

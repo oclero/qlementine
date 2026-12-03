@@ -226,6 +226,5 @@ private:
   bool _backgroundColorOverridden{ false };
   bool _borderColorOverridden{ false };
   std::function<QPoint(const QSize&)> _manualPositioningCb;
-  static const bool _shouldDrawDropShadow;
 };
 } // namespace oclero::qlementine

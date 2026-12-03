@@ -1469,8 +1469,18 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
       lineEdit->setPlaceholderText("Name");
       sheet.setContentWidget(lineEdit);
       sheet.setPrimaryButtonText("Rename");
+      sheet.setSecondaryButtonText("More Options...");
+      sheet.setSecondaryButtonClosesSheet(false);
       sheet.setCloseButtonText("Cancel");
       sheet.setPrimaryButtonEnabled(false);
+      QObject::connect(&sheet, &Sheet::secondaryButtonClicked, &sheet, [button]() {
+        // Opened on top of the first sheet, which is dimmed and blurred in turn.
+        Sheet optionsSheet(button);
+        optionsSheet.setTitle("Rename Options");
+        optionsSheet.setContentWidget(new QCheckBox("Keep the previous name as an alias"));
+        optionsSheet.setPrimaryButtonText("Done");
+        optionsSheet.exec();
+      });
       QObject::connect(lineEdit, &QLineEdit::textChanged, &sheet, [&sheet](const QString& text) {
         sheet.setPrimaryButtonEnabled(!text.trimmed().isEmpty());
       });
