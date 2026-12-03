@@ -19,6 +19,7 @@
 #include <oclero/qlementine/widgets/Switch.hpp>
 #include <oclero/qlementine/widgets/StatusBadgeWidget.hpp>
 #include <oclero/qlementine/widgets/ColorButton.hpp>
+#include <oclero/qlementine/widgets/IconSelector.hpp>
 #include <oclero/qlementine/widgets/IconWidget.hpp>
 #include <oclero/qlementine/widgets/AboutDialog.hpp>
 #include <oclero/qlementine/widgets/Action.hpp>
@@ -868,6 +869,11 @@ struct ShowcaseWindow::Impl {
               flowLayout->addWidget(new QPushButton(QString("Item %1").arg(i + 1), flowContainer));
             }
             groupBoxLayout->addWidget(flowContainer);
+          }
+          {
+            auto* iconSelector = new IconSelector(groupBox);
+            iconSelector->setIconPath(oclero::qlementine::icons::iconPath(Icons16::Misc_Password));
+            groupBoxLayout->addWidget(iconSelector, 0, Qt::AlignLeft);
           }
           {
             auto* pageDots = new PageDots(groupBox);

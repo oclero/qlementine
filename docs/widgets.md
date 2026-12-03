@@ -56,9 +56,6 @@ A `QGroupBox` that can also show a description under its title, with `setDescrip
 
 A `PopoverButton` that shows the selected icon and opens a `Popover` with a search field and a grid of every SVG icon found, recursively, in `iconDirectory()`. It defaults to the 16px qlementine-icons (`:/qlementine/icons/16`), so the icons resource must be linked, or another directory set with `setIconDirectory()`. The selected icon is stored as its resource path with `setIconPath()` and `iconPath()`, and `iconPathChanged()` is emitted when the user picks another one. The grid is filled the first time the popover opens. Typing in the search field filters the icons by their path relative to the directory, such as `action/add file`.
 
-- `setSearchPlaceholderText()` changes the search field placeholder ("Search..." by default), for instance to translate it.
-- The search field shows the `edit-find` icon from the style's icon path getter (`QlementineStyle::setIconPathGetter()`), or from the system theme.
-
 ![IconSelector](assets/images/widgets/iconselector.png)
 
 ## IconWidget
