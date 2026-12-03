@@ -16,6 +16,7 @@
 #include <oclero/qlementine/widgets/NavigationBar.hpp>
 #include <oclero/qlementine/widgets/NavigationView.hpp>
 #include <oclero/qlementine/widgets/SegmentedControl.hpp>
+#include <oclero/qlementine/widgets/Sheet.hpp>
 #include <oclero/qlementine/widgets/Switch.hpp>
 #include <oclero/qlementine/widgets/StatusBadgeWidget.hpp>
 #include <oclero/qlementine/widgets/ColorButton.hpp>
@@ -442,6 +443,21 @@ struct ShowcaseWindow::Impl {
     {
       auto* pillButton = new PillButton(makeThemedIcon(Icons16::Misc_Stars), "What's New", toolBar);
       pillButton->setBadgeVisible(true);
+      QObject::connect(pillButton, &QPushButton::clicked, pillButton, [this, pillButton]() {
+        pillButton->setBadgeVisible(false);
+        Sheet sheet(&owner);
+        sheet.setTitle("What's New");
+        auto* changelogLabel = new Label("- Added a dark theme.\n"
+                                         "- Added keyboard shortcuts for every tool.\n"
+                                         "- Improved performance when opening large files.\n"
+                                         "- Fixed a crash when exporting a picture.",
+          TextRole::Default);
+        changelogLabel->setTextFormat(Qt::MarkdownText);
+        changelogLabel->setWordWrap(true);
+        sheet.setContentWidget(changelogLabel);
+        sheet.setPrimaryButtonText("OK");
+        sheet.exec();
+      });
       toolBar->addWidget(pillButton);
     }
     toolBar->addSeparator();

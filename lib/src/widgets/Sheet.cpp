@@ -1,0 +1,384 @@
+// SPDX-FileCopyrightText: Olivier Cléro <oclero@hotmail.com>
+// SPDX-License-Identifier: MIT
+
+#include <oclero/qlementine/widgets/Sheet.hpp>
+
+#include <oclero/qlementine/style/QlementineStyle.hpp>
+#include <oclero/qlementine/style/Theme.hpp>
+#include <oclero/qlementine/utils/ImageUtils.hpp>
+#include <oclero/qlementine/widgets/Label.hpp>
+
+#include <QDialogButtonBox>
+#include <QEvent>
+#include <QPainter>
+#include <QPushButton>
+#include <QStyle>
+#include <QVBoxLayout>
+#include <QVariantAnimation>
+
+#include <cmath>
+
+namespace oclero::qlementine {
+namespace {
+constexpr auto contentPadding = 24;
+constexpr auto contentSpacing = 16;
+constexpr auto frameRadius = 8.;
+constexpr auto frameBorderWidth = 1.;
+constexpr auto dropShadowRadius = 12.;
+constexpr auto dropShadowOffsetY = 4.;
+constexpr auto dropShadowAlpha = 76;
+constexpr auto backdropScaleFactor = 2;
+constexpr auto backdropBlurRadius = 3.;
+
+#ifdef __APPLE__
+// The system draws the drop shadow.
+constexpr auto shouldDrawDropShadow = false;
+#else
+constexpr auto shouldDrawDropShadow = true;
+#endif
+
+class SheetOverlay : public QWidget {
+public:
+  SheetOverlay(const QPixmap& backdrop, QWidget* parent)
+    : QWidget(parent)
+    , _backdrop(backdrop) {}
+
+  void setOpacity(qreal opacity) {
+    _opacity = opacity;
+    update();
+  }
+
+protected:
+  void paintEvent(QPaintEvent*) override {
+    QPainter p(this);
+    p.setOpacity(_opacity);
+    p.setRenderHint(QPainter::SmoothPixmapTransform, true);
+    p.drawPixmap(rect(), _backdrop);
+  }
+
+private:
+  QPixmap _backdrop;
+  qreal _opacity{ 0. };
+};
+} // namespace
+
+Sheet::Sheet(QWidget* parent)
+  : QDialog(parent) {
+  setWindowFlag(Qt::FramelessWindowHint, true);
+  setWindowFlag(Qt::NoDropShadowWindowHint, shouldDrawDropShadow);
+  setAttribute(Qt::WA_TranslucentBackground, true);
+  setModal(true);
+
+  _layout = new QVBoxLayout(this);
+  _layout->setSpacing(contentSpacing);
+  _layout->setContentsMargins(
+    shadowMargins() + QMargins(contentPadding, contentPadding, contentPadding, contentPadding));
+
+  _titleLabel = new Label(QString(), TextRole::H4, this);
+  _titleLabel->hide();
+  _layout->addWidget(_titleLabel);
+
+  _buttonBox = new QDialogButtonBox(this);
+  _primaryButton = _buttonBox->addButton(QString(), QDialogButtonBox::AcceptRole);
+  _secondaryButton = _buttonBox->addButton(QString(), QDialogButtonBox::ActionRole);
+  _closeButton = _buttonBox->addButton(QString(), QDialogButtonBox::RejectRole);
+  for (auto* button : { _primaryButton, _secondaryButton, _closeButton }) {
+    button->setAutoDefault(false);
+    button->hide();
+  }
+  _layout->addWidget(_buttonBox);
+  updateDefaultButton();
+
+  _opacityAnimation = new QVariantAnimation(this);
+  _opacityAnimation->setStartValue(0.);
+  _opacityAnimation->setEndValue(1.);
+  _opacityAnimation->setDuration(style()->styleHint(QStyle::SH_Widget_Animation_Duration));
+  QObject::connect(_opacityAnimation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
+    const auto opacity = value.toDouble();
+    setWindowOpacity(opacity);
+    if (_overlay) {
+      static_cast<SheetOverlay*>(_overlay.data())->setOpacity(opacity);
+    }
+  });
+
+  QObject::connect(_primaryButton, &QPushButton::clicked, this, [this]() {
+    Q_EMIT primaryButtonClicked();
+    if (_primaryButtonClosesSheet) {
+      done(static_cast<int>(Result::Primary));
+    }
+  });
+  QObject::connect(_secondaryButton, &QPushButton::clicked, this, [this]() {
+    Q_EMIT secondaryButtonClicked();
+    if (_secondaryButtonClosesSheet) {
+      done(static_cast<int>(Result::Secondary));
+    }
+  });
+  QObject::connect(_closeButton, &QPushButton::clicked, this, [this]() {
+    Q_EMIT closeButtonClicked();
+    reject();
+  });
+}
+
+Sheet::~Sheet() {
+  delete _overlay.data();
+}
+
+QString Sheet::title() const {
+  return _titleLabel->text();
+}
+
+void Sheet::setTitle(const QString& title) {
+  if (title != _titleLabel->text()) {
+    _titleLabel->setText(title);
+    _titleLabel->setVisible(!title.isEmpty());
+    setWindowTitle(title);
+    Q_EMIT titleChanged();
+  }
+}
+
+QWidget* Sheet::contentWidget() const {
+  return _contentWidget;
+}
+
+void Sheet::setContentWidget(QWidget* widget) {
+  if (widget != _contentWidget) {
+    if (_contentWidget) {
+      _layout->removeWidget(_contentWidget);
+      _contentWidget->deleteLater();
+    }
+    _contentWidget = widget;
+    if (_contentWidget) {
+      _contentWidget->setParent(this);
+      _layout->insertWidget(_layout->indexOf(_buttonBox), _contentWidget, 1);
+    }
+    Q_EMIT contentWidgetChanged();
+  }
+}
+
+QString Sheet::primaryButtonText() const {
+  return _primaryButton->text();
+}
+
+void Sheet::setPrimaryButtonText(const QString& text) {
+  if (text != _primaryButton->text()) {
+    _primaryButton->setText(text);
+    _primaryButton->setVisible(!text.isEmpty());
+    Q_EMIT primaryButtonTextChanged();
+  }
+}
+
+QString Sheet::secondaryButtonText() const {
+  return _secondaryButton->text();
+}
+
+void Sheet::setSecondaryButtonText(const QString& text) {
+  if (text != _secondaryButton->text()) {
+    _secondaryButton->setText(text);
+    _secondaryButton->setVisible(!text.isEmpty());
+    Q_EMIT secondaryButtonTextChanged();
+  }
+}
+
+QString Sheet::closeButtonText() const {
+  return _closeButton->text();
+}
+
+void Sheet::setCloseButtonText(const QString& text) {
+  if (text != _closeButton->text()) {
+    _closeButton->setText(text);
+    _closeButton->setVisible(!text.isEmpty());
+    Q_EMIT closeButtonTextChanged();
+  }
+}
+
+bool Sheet::primaryButtonEnabled() const {
+  return _primaryButton->isEnabled();
+}
+
+void Sheet::setPrimaryButtonEnabled(bool enabled) {
+  if (enabled != _primaryButton->isEnabled()) {
+    _primaryButton->setEnabled(enabled);
+    Q_EMIT primaryButtonEnabledChanged();
+  }
+}
+
+bool Sheet::secondaryButtonEnabled() const {
+  return _secondaryButton->isEnabled();
+}
+
+void Sheet::setSecondaryButtonEnabled(bool enabled) {
+  if (enabled != _secondaryButton->isEnabled()) {
+    _secondaryButton->setEnabled(enabled);
+    Q_EMIT secondaryButtonEnabledChanged();
+  }
+}
+
+bool Sheet::primaryButtonClosesSheet() const {
+  return _primaryButtonClosesSheet;
+}
+
+void Sheet::setPrimaryButtonClosesSheet(bool closes) {
+  if (closes != _primaryButtonClosesSheet) {
+    _primaryButtonClosesSheet = closes;
+    Q_EMIT primaryButtonClosesSheetChanged();
+  }
+}
+
+bool Sheet::secondaryButtonClosesSheet() const {
+  return _secondaryButtonClosesSheet;
+}
+
+void Sheet::setSecondaryButtonClosesSheet(bool closes) {
+  if (closes != _secondaryButtonClosesSheet) {
+    _secondaryButtonClosesSheet = closes;
+    Q_EMIT secondaryButtonClosesSheetChanged();
+  }
+}
+
+Sheet::Button Sheet::defaultButton() const {
+  return _defaultButton;
+}
+
+void Sheet::setDefaultButton(Button button) {
+  if (button != _defaultButton) {
+    _defaultButton = button;
+    updateDefaultButton();
+    Q_EMIT defaultButtonChanged();
+  }
+}
+
+bool Sheet::overlayEnabled() const {
+  return _overlayEnabled;
+}
+
+void Sheet::setOverlayEnabled(bool enabled) {
+  if (enabled != _overlayEnabled) {
+    _overlayEnabled = enabled;
+    Q_EMIT overlayEnabledChanged();
+  }
+}
+
+void Sheet::showEvent(QShowEvent* evt) {
+  // QDialogButtonBox makes its first accept button the default one when shown.
+  updateDefaultButton();
+
+  auto* window = parentWidget() ? parentWidget()->window() : nullptr;
+  if (_overlayEnabled && window && !_overlay) {
+    const auto snapshot = window->grab();
+    const auto blurredSnapshot = getBlurredPixmap(
+      snapshot.scaled(snapshot.size() / backdropScaleFactor, Qt::IgnoreAspectRatio, Qt::SmoothTransformation),
+      backdropBlurRadius);
+    const auto* qlementineStyle = qobject_cast<const QlementineStyle*>(style());
+    const auto dimColor = qlementineStyle ? qlementineStyle->theme().shadowColor1 : QColor(0, 0, 0, 32);
+    QPixmap backdrop(snapshot.size());
+    backdrop.setDevicePixelRatio(snapshot.devicePixelRatio());
+    backdrop.fill(Qt::transparent);
+    {
+      const auto backdropRect = QRectF(QPointF(0., 0.), snapshot.deviceIndependentSize());
+      QPainter backdropPainter(&backdrop);
+      backdropPainter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+      backdropPainter.drawPixmap(backdropRect, snapshot, QRectF(snapshot.rect()));
+      backdropPainter.drawPixmap(backdropRect, blurredSnapshot, QRectF(blurredSnapshot.rect()));
+      backdropPainter.fillRect(backdropRect, dimColor);
+      // Only cover the opaque pixels of the window, to keep its rounded corners and margins transparent.
+      backdropPainter.setCompositionMode(QPainter::CompositionMode_DestinationIn);
+      backdropPainter.drawPixmap(backdropRect, snapshot, QRectF(snapshot.rect()));
+    }
+    window->installEventFilter(this);
+    auto* overlay = new SheetOverlay(backdrop, window);
+    overlay->setGeometry(window->rect());
+    overlay->show();
+    overlay->raise();
+    _overlay = overlay;
+  }
+
+  if (_opacityAnimation->duration() > 0) {
+    setWindowOpacity(0.);
+    _opacityAnimation->start();
+  } else if (_overlay) {
+    static_cast<SheetOverlay*>(_overlay.data())->setOpacity(1.);
+  }
+
+  QDialog::showEvent(evt);
+}
+
+void Sheet::hideEvent(QHideEvent* evt) {
+  _opacityAnimation->stop();
+  if (_overlay) {
+    _overlay->parentWidget()->removeEventFilter(this);
+    delete _overlay.data();
+  }
+  QDialog::hideEvent(evt);
+}
+
+void Sheet::paintEvent(QPaintEvent*) {
+  const auto frameRect = QRectF(rect().marginsRemoved(shadowMargins()));
+  QPainter p(this);
+  p.setRenderHint(QPainter::Antialiasing, true);
+
+  if (shouldDrawDropShadow) {
+    if (_shadowPixmap.isNull()) {
+      const auto pixelRatio = devicePixelRatioF();
+      QPixmap framePixmap((frameRect.size() * pixelRatio).toSize());
+      framePixmap.setDevicePixelRatio(pixelRatio);
+      framePixmap.fill(Qt::transparent);
+      {
+        QPainter framePainter(&framePixmap);
+        framePainter.setRenderHint(QPainter::Antialiasing, true);
+        framePainter.setPen(Qt::NoPen);
+        framePainter.setBrush(Qt::black);
+        framePainter.drawRoundedRect(QRectF(QPointF(0., 0.), frameRect.size()), frameRadius, frameRadius);
+      }
+      _shadowPixmap = getDropShadowPixmap(framePixmap, dropShadowRadius, QColor(0, 0, 0, dropShadowAlpha));
+    }
+    const auto shadowPadding = blurRadiusNecessarySpace(dropShadowRadius);
+    p.drawPixmap(frameRect.topLeft() + QPointF(-shadowPadding, -shadowPadding + dropShadowOffsetY), _shadowPixmap);
+  }
+
+  const auto halfBorderWidth = frameBorderWidth / 2.;
+  p.setPen(QPen(palette().color(QPalette::Button), frameBorderWidth));
+  p.setBrush(palette().color(QPalette::Window));
+  p.drawRoundedRect(frameRect.marginsRemoved({ halfBorderWidth, halfBorderWidth, halfBorderWidth, halfBorderWidth }),
+    frameRadius - halfBorderWidth, frameRadius - halfBorderWidth);
+}
+
+void Sheet::resizeEvent(QResizeEvent* evt) {
+  _shadowPixmap = {};
+  QDialog::resizeEvent(evt);
+}
+
+bool Sheet::eventFilter(QObject* watched, QEvent* evt) {
+  if (_overlay && watched == _overlay->parentWidget()) {
+    const auto type = evt->type();
+    if (type == QEvent::Resize) {
+      _overlay->setGeometry(_overlay->parentWidget()->rect());
+    }
+    if (type == QEvent::Resize || type == QEvent::LayoutRequest || type == QEvent::ChildAdded
+        || type == QEvent::Show) {
+      // The window may raise its own children while handling the event: raise the overlay after it.
+      auto* overlay = _overlay.data();
+      QMetaObject::invokeMethod(overlay, [overlay]() { overlay->raise(); }, Qt::QueuedConnection);
+    }
+  }
+  return QDialog::eventFilter(watched, evt);
+}
+
+QMargins Sheet::shadowMargins() const {
+  if (!shouldDrawDropShadow) {
+    return {};
+  }
+  const auto spaceForShadow = blurRadiusNecessarySpace(dropShadowRadius);
+  return {
+    spaceForShadow,
+    static_cast<int>(std::ceil(spaceForShadow - dropShadowOffsetY)),
+    spaceForShadow,
+    static_cast<int>(std::ceil(spaceForShadow + dropShadowOffsetY)),
+  };
+}
+
+void Sheet::updateDefaultButton() {
+  _primaryButton->setDefault(_defaultButton == Button::Primary);
+  _secondaryButton->setDefault(_defaultButton == Button::Secondary);
+  _closeButton->setDefault(_defaultButton == Button::Close);
+}
+} // namespace oclero::qlementine

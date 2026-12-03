@@ -30,6 +30,7 @@
 #include <oclero/qlementine/widgets/PopoverButton.hpp>
 #include <oclero/qlementine/widgets/RankingControl.hpp>
 #include <oclero/qlementine/widgets/SegmentedControl.hpp>
+#include <oclero/qlementine/widgets/Sheet.hpp>
 #include <oclero/qlementine/widgets/StatusBadgeWidget.hpp>
 #include <oclero/qlementine/widgets/Switch.hpp>
 #include <oclero/qlementine/widgets/NotificationBadge.hpp>
@@ -1458,6 +1459,30 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
     windowContentLayout->addWidget(textOnlyEmptyState);
   }
 
+  void setupUI_sheet() {
+    auto* resultLabel = new QLabel("No sheet opened yet.", windowContent);
+    auto* button = new QPushButton("Open sheet", windowContent);
+    QObject::connect(button, &QPushButton::clicked, button, [button, resultLabel]() {
+      Sheet sheet(button);
+      sheet.setTitle("Rename Item");
+      auto* lineEdit = new QLineEdit();
+      lineEdit->setPlaceholderText("Name");
+      sheet.setContentWidget(lineEdit);
+      sheet.setPrimaryButtonText("Rename");
+      sheet.setCloseButtonText("Cancel");
+      sheet.setPrimaryButtonEnabled(false);
+      QObject::connect(lineEdit, &QLineEdit::textChanged, &sheet, [&sheet](const QString& text) {
+        sheet.setPrimaryButtonEnabled(!text.trimmed().isEmpty());
+      });
+      const auto result = sheet.exec();
+      resultLabel->setText(result == static_cast<int>(Sheet::Result::Primary)
+                             ? QString("Renamed to \"%1\".").arg(lineEdit->text().trimmed())
+                             : QString("Canceled."));
+    });
+    windowContentLayout->addWidget(button);
+    windowContentLayout->addWidget(resultLabel);
+  }
+
   void setupUI_aboutDialog() {
     auto* dialog = new AboutDialog(windowContent);
     dialog->setWindowTitle(QString("About %1").arg(QApplication::applicationDisplayName()));
@@ -2161,6 +2186,7 @@ SandboxWindow::SandboxWindow(ThemeManager* themeManager, QWidget* parent)
     // _impl->setupUI_pageDots();
     // _impl->setupUI_rankingControl();
     // _impl->setupUI_emptyState();
+    // _impl->setupUI_sheet();
     // _impl->setupUI_aboutDialog();
     // _impl->setupUI_notificationBadge();
     // _impl->setupUI_unifiedWindow();
