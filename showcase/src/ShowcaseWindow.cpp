@@ -461,7 +461,7 @@ struct ShowcaseWindow::Impl {
         changelogLabel->setMinimumSize(480, 220);
         changelogLabel->setAlignment(Qt::AlignTop | Qt::AlignLeft);
         sheet.setContentWidget(changelogLabel);
-        sheet.setPrimaryButtonText("OK");
+        sheet.setCloseButtonText("OK");
         sheet.exec();
       });
       toolBar->addWidget(pillButton);

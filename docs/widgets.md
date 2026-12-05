@@ -121,7 +121,7 @@ A vertical sidebar that allows to switch between a range of elements, such as se
 
 A [`NavigationSidebar`](#navigationsidebar) combined with a `QStackedWidget`: selecting an item in the sidebar shows its page. The view takes ownership of the pages.
 
-Use `addPage`, `addBottomPage`, `addChildPage` and `removePage` to manage the pages. Use `sidebar()` to add sections and separators, set the header and footer, or toggle the compact mode. `setAutoCompactWidth` makes the sidebar compact when the view is narrower than the given width.
+Use `addPage`, `addBottomPage`, `addChildPage` and `removePage` to manage the pages. Use `sidebar()` to add sections and separators, set the header and footer, or toggle the compact mode. `setAutoCompactWidth` makes the sidebar compact when the view is narrower than the given width. `setContentFooterWidget()` shows a widget, such as buttons, under the pages but not under the sidebar, with the background of the sidebar and a separator line on top, joined to the one next to the sidebar by a rounded corner.
 
 A separator line is drawn between the sidebar and the pages. It is hidden when the view is inside a [`UnifiedWindow`](#unifiedwindow), or when the sidebar was moved out of the view.
 
@@ -184,6 +184,8 @@ A modal `QDialog` without title bar that looks like a `Popover`: rounded corners
 - The close button (`setCloseButtonText()`) and the `Escape` key close it with `Sheet::Result::None`, which is `QDialog::Rejected`.
 
 `setDefaultButton()` chooses the button triggered by the `Enter` key (the primary button by default), `setPrimaryButtonEnabled()` and `setSecondaryButtonEnabled()` disable them, for instance while the content is invalid, and `setPrimaryButtonClosesSheet(false)` or `setSecondaryButtonClosesSheet(false)` keep the sheet open on click, only emitting `primaryButtonClicked()` or `secondaryButtonClicked()`, so the application can validate the content before calling `done()`.
+
+For content with its own layout, such as a `NavigationView`, `setContentMarginsEnabled(false)` lets the content fill the width of the sheet, between the title and the buttons.
 
 `Sheet::showMessage()` shows a sheet with a title, a word-wrapped message (plain, rich or Markdown text) and the given buttons, waits for it to close and returns the clicked button, like the static functions of `QMessageBox`.
 
