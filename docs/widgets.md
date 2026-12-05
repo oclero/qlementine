@@ -185,6 +185,8 @@ A modal `QDialog` without title bar that looks like a `Popover`: rounded corners
 
 `setDefaultButton()` chooses the button triggered by the `Enter` key (the primary button by default), `setPrimaryButtonEnabled()` and `setSecondaryButtonEnabled()` disable them, for instance while the content is invalid, and `setPrimaryButtonClosesSheet(false)` or `setSecondaryButtonClosesSheet(false)` keep the sheet open on click, only emitting `primaryButtonClicked()` or `secondaryButtonClicked()`, so the application can validate the content before calling `done()`.
 
+`Sheet::showMessage()` shows a sheet with a title, a word-wrapped message (plain, rich or Markdown text) and the given buttons, waits for it to close and returns the clicked button, like the static functions of `QMessageBox`.
+
 ![Sheet](assets/images/widgets/sheet.png)
 
 ## StatusBadgeWidget
