@@ -1329,16 +1329,11 @@ void QlementineStyle::drawPrimitive(PrimitiveElement pe, const QStyleOption* opt
       const auto frameRect = totalRect.marginsRemoved({ shadowPadding, shadowPadding, shadowPadding, shadowPadding });
       const auto dropShadowRadius = _impl->theme.spacing;
       const auto dropShadowOffsetY = shadowPadding / 3;
-      const auto pixelRatio = p->device() ? p->device()->devicePixelRatioF() : 1.;
-      const auto dropShadowPixmap =
-        getDropShadowPixmap(frameRect.size(), radius, dropShadowRadius, _impl->theme.shadowColor1, pixelRatio);
-      const auto dropShadowSize = dropShadowPixmap.deviceIndependentSize();
-      const auto dropShadowX = frameRect.x() + (frameRect.width() - dropShadowSize.width()) / 2.;
-      const auto dropShadowY = frameRect.y() + (frameRect.height() - dropShadowSize.height()) / 2. + dropShadowOffsetY;
+      const auto dropShadowRect = QRectF(frameRect).translated(0., dropShadowOffsetY);
 
       const auto compMode = p->compositionMode();
       p->setCompositionMode(QPainter::CompositionMode::CompositionMode_Multiply);
-      p->drawPixmap(QPointF{ dropShadowX, dropShadowY }, dropShadowPixmap);
+      drawRoundedRectDropShadow(p, dropShadowRect, radius, dropShadowRadius, _impl->theme.shadowColor1);
       p->setCompositionMode(compMode);
       // Avoid ugly antialiasing artefacts in the corners.
       const auto halfBorderW = borderW / 2.;

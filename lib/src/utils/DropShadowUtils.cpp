@@ -7,6 +7,7 @@
 
 #include <QImage>
 #include <QPainter>
+#include <QPainterStateGuard>
 #include <QPixmapCache>
 
 #include <algorithm>
@@ -14,6 +15,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <numeric>
 
 namespace oclero::qlementine {
 namespace {
@@ -117,15 +119,116 @@ QPixmap computeDropShadowPixmap(QPixmap const& input, double blurRadius, QColor 
   return shadow;
 }
 
-QString rectDropShadowCacheKey(
-  QSize const& size, double borderRadius, double blurRadius, QColor const& color, double pixelRatio) {
-  return QStringLiteral("qlementine_rectDropShadow_%1_%2_%3_%4_%5_%6")
-    .arg(size.width())
-    .arg(size.height())
-    .arg(QString::number(borderRadius, 'g', 17))
-    .arg(QString::number(blurRadius, 'g', 17))
-    .arg(QString::number(color.rgba()))
-    .arg(QString::number(pixelRatio, 'g', 17));
+// Logical padding around a rounded rectangle shadow.
+int rectDropShadowPadding(double blurRadius) {
+  return blurRadiusNecessarySpace(blurRadius) * 2;
+}
+
+int rectDropShadowDevicePadding(double blurRadius, double pixelRatio) {
+  // Same computation as makeBlurredAlphaMask().
+  return static_cast<int>(std::ceil(rectDropShadowPadding(blurRadius) * pixelRatio));
+}
+
+// How far (in device pixels) the blur spreads a pixel, i.e. the sum of the box radiuses.
+int blurDeviceExtent(double blurRadius, double pixelRatio) {
+  const auto sigma = blurRadius * pixelRatio / pixelToSigma;
+  std::array<int, 3> boxes{};
+  sigma_to_box_radius(boxes.data(), sigma, static_cast<int>(boxes.size()));
+  return std::max(0, std::accumulate(boxes.begin(), boxes.end(), 0));
+}
+
+// Blurs an opaque rounded rectangle of the given size (in device pixels).
+QPixmap computeRoundedRectDropShadow(
+  QSize const& deviceSize, double borderRadius, double blurRadius, QColor const& color, double pixelRatio) {
+  QPixmap shapePixmap(deviceSize);
+  shapePixmap.setDevicePixelRatio(pixelRatio);
+  shapePixmap.fill(Qt::transparent);
+  {
+    // Opaque shape: the color is applied to the blurred alpha mask.
+    QPainter p(&shapePixmap);
+    drawRoundedRect(&p, QRectF(QPointF{}, QSizeF(deviceSize) / pixelRatio), Qt::black, borderRadius);
+  }
+  return computeDropShadowPixmap(shapePixmap, blurRadius, color, rectDropShadowPadding(blurRadius));
+}
+
+// Width (in device pixels) of the stretchable section of the 9-patch.
+constexpr auto ninePatchMiddleSize = 4;
+
+struct RoundedRectShadowNinePatch {
+  // Square shadow of a rounded rectangle, with the correct device pixel ratio.
+  QPixmap pixmap;
+  // Size of the non-stretchable borders, from the pixmap edge (device pixels).
+  int border{ 0 };
+  // Padding around the shape (device pixels).
+  int padding{ 0 };
+};
+
+// Distance (in device pixels) from the shape edge after which the blurred shadow becomes constant along it.
+int ninePatchCornerSize(double borderRadius, double blurRadius, double pixelRatio) {
+  return static_cast<int>(std::ceil(std::max(borderRadius, 0.) * pixelRatio))
+         + blurDeviceExtent(blurRadius, pixelRatio);
+}
+
+RoundedRectShadowNinePatch getRoundedRectShadowNinePatch(
+  double borderRadius, double blurRadius, QColor const& color, double pixelRatio) {
+  RoundedRectShadowNinePatch result;
+  const auto corner = ninePatchCornerSize(borderRadius, blurRadius, pixelRatio);
+  result.padding = rectDropShadowDevicePadding(blurRadius, pixelRatio);
+  result.border = result.padding + corner;
+
+  // Only depends on the corners, not on the rectangle size: one cache entry is enough for all sizes.
+  const auto cacheKey = QStringLiteral("qlementine_rectDropShadow9Patch_%1_%2_%3_%4")
+                          .arg(QString::number(borderRadius, 'g', 17))
+                          .arg(QString::number(blurRadius, 'g', 17))
+                          .arg(QString::number(color.rgba()))
+                          .arg(QString::number(pixelRatio, 'g', 17));
+  if (!QPixmapCache::find(cacheKey, &result.pixmap)) {
+    const auto shapeSize = 2 * corner + ninePatchMiddleSize;
+    result.pixmap =
+      computeRoundedRectDropShadow(QSize{ shapeSize, shapeSize }, borderRadius, blurRadius, color, pixelRatio);
+    if (!result.pixmap.isNull()) {
+      QPixmapCache::insert(cacheKey, result.pixmap);
+    }
+  }
+  return result;
+}
+
+bool canUseNinePatch(QSizeF const& size, double borderRadius, double blurRadius, double pixelRatio) {
+  // The stretchable section must exist, otherwise the corners would overlap.
+  const auto minSize = 2 * ninePatchCornerSize(borderRadius, blurRadius, pixelRatio) + ninePatchMiddleSize;
+  return size.width() * pixelRatio >= minSize && size.height() * pixelRatio >= minSize;
+}
+
+// rect is the shape's rectangle; the shadow overflows it by the padding.
+void drawNinePatch(QPainter* p, QRectF const& rect, RoundedRectShadowNinePatch const& ninePatch, double pixelRatio) {
+  const auto& pixmap = ninePatch.pixmap;
+  const auto padding = ninePatch.padding / pixelRatio;
+  const auto border = ninePatch.border / pixelRatio;
+  const auto targetRect = rect.marginsAdded({ padding, padding, padding, padding });
+  const std::array<qreal, 4> targetX{ targetRect.left(), targetRect.left() + border, targetRect.right() - border,
+    targetRect.right() };
+  const std::array<qreal, 4> targetY{ targetRect.top(), targetRect.top() + border, targetRect.bottom() - border,
+    targetRect.bottom() };
+  // Source rects are in device pixels.
+  const std::array<qreal, 4> sourceX{ 0., static_cast<qreal>(ninePatch.border),
+    static_cast<qreal>(pixmap.width() - ninePatch.border), static_cast<qreal>(pixmap.width()) };
+  const std::array<qreal, 4> sourceY{ 0., static_cast<qreal>(ninePatch.border),
+    static_cast<qreal>(pixmap.height() - ninePatch.border), static_cast<qreal>(pixmap.height()) };
+
+  QPainterStateGuard stateGuard(p);
+  // Avoid seams between adjacent slices.
+  p->setRenderHint(QPainter::Antialiasing, false);
+  for (auto row = 0; row < 3; ++row) {
+    for (auto column = 0; column < 3; ++column) {
+      const auto target =
+        QRectF(QPointF{ targetX[column], targetY[row] }, QPointF{ targetX[column + 1], targetY[row + 1] });
+      if (target.isEmpty())
+        continue;
+      const auto source =
+        QRectF(QPointF{ sourceX[column], sourceY[row] }, QPointF{ sourceX[column + 1], sourceY[row + 1] });
+      p->drawPixmap(target, pixmap, source);
+    }
+  }
 }
 } // namespace
 
@@ -142,26 +245,51 @@ QPixmap getDropShadowPixmap(
   if (size.isEmpty() || !std::isfinite(pixelRatio) || pixelRatio <= 0.)
     return {};
 
-  const auto cacheKey = rectDropShadowCacheKey(size, borderRadius, blurRadius, color, pixelRatio);
-  QPixmap cachedShadow;
-  if (QPixmapCache::find(cacheKey, &cachedShadow))
-    return cachedShadow;
+  const auto deviceSize = QSize{ qRound(size.width() * pixelRatio), qRound(size.height() * pixelRatio) };
+  if (blurRadius * pixelRatio < .5 || !canUseNinePatch(size, borderRadius, blurRadius, pixelRatio))
+    return computeRoundedRectDropShadow(deviceSize, borderRadius, blurRadius, color, pixelRatio);
 
-  // Opaque shape: the color is applied to the blurred alpha mask.
-  QPixmap shapePixmap(QSize{ qRound(size.width() * pixelRatio), qRound(size.height() * pixelRatio) });
-  shapePixmap.setDevicePixelRatio(pixelRatio);
-  shapePixmap.fill(Qt::transparent);
+  const auto ninePatch = getRoundedRectShadowNinePatch(borderRadius, blurRadius, color, pixelRatio);
+  if (ninePatch.pixmap.isNull())
+    return {};
+
+  const auto padding = ninePatch.padding;
+  QPixmap result(deviceSize + QSize{ 2 * padding, 2 * padding });
+  result.setDevicePixelRatio(pixelRatio);
+  result.fill(Qt::transparent);
   {
-    QPainter p(&shapePixmap);
-    drawRoundedRect(&p, QRectF(QPointF{}, QSizeF(size)), Qt::black, borderRadius);
+    QPainter p(&result);
+    const auto logicalPadding = padding / pixelRatio;
+    const auto shapeRect = QRectF(QPointF{ logicalPadding, logicalPadding }, QSizeF(deviceSize) / pixelRatio);
+    drawNinePatch(&p, shapeRect, ninePatch, pixelRatio);
+  }
+  return result;
+}
+
+void drawRoundedRectDropShadow(
+  QPainter* p, QRectF const& rect, double borderRadius, double blurRadius, QColor const& color) {
+  if (!p || rect.isEmpty())
+    return;
+
+  const auto pixelRatio = p->device() ? p->device()->devicePixelRatioF() : 1.;
+  if (!std::isfinite(pixelRatio) || pixelRatio <= 0. || blurRadius * pixelRatio < .5)
+    return;
+
+  if (!canUseNinePatch(rect.size(), borderRadius, blurRadius, pixelRatio)) {
+    // Too small to be stretched: blur the whole shape.
+    const auto shadow =
+      computeRoundedRectDropShadow(QSize{ qRound(rect.width() * pixelRatio), qRound(rect.height() * pixelRatio) },
+        borderRadius, blurRadius, color, pixelRatio);
+    const auto shadowSize = shadow.deviceIndependentSize();
+    p->drawPixmap(
+      QPointF{ rect.center().x() - shadowSize.width() / 2., rect.center().y() - shadowSize.height() / 2. }, shadow);
+    return;
   }
 
-  const auto padding = blurRadiusNecessarySpace(blurRadius) * 2;
-  auto shadow = computeDropShadowPixmap(shapePixmap, blurRadius, color, padding);
-  if (!shadow.isNull()) {
-    QPixmapCache::insert(cacheKey, shadow);
+  const auto ninePatch = getRoundedRectShadowNinePatch(borderRadius, blurRadius, color, pixelRatio);
+  if (!ninePatch.pixmap.isNull()) {
+    drawNinePatch(p, rect, ninePatch, pixelRatio);
   }
-  return shadow;
 }
 
 int blurRadiusNecessarySpace(const double blurRadius) {
