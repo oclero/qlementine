@@ -135,7 +135,7 @@ A small badge to display a notification (with or without text) on another widget
 
 ## PageDots
 
-A row of dots that shows the current page among a number of pages, such as in a carousel. Set the number of pages with `setCount()` and the current one with `setCurrentIndex()`. Clicking a dot selects its page and emits `currentIndexChanged()`, so it can be connected directly to a `QStackedWidget`.
+A row of dots that shows the current page among a number of pages, such as in a carousel. Set the number of pages with `setCount()` and the current one with `setCurrentIndex()`. Clicking a dot selects its page and emits `currentIndexChanged()`, so it can be connected directly to a `QStackedWidget`. It can be focused with `Tab`, and the arrow keys, `Home` and `End` change the page from the keyboard.
 
 ![PageDots](assets/images/widgets/pagedots.png)
 
