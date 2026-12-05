@@ -543,15 +543,14 @@ void Popover::paintEvent(QPaintEvent*) {
   p.setRenderHint(QPainter::Antialiasing, true);
   p.setRenderHint(QPainter::SmoothPixmapTransform, true);
 
-  const auto shapePixmap = getFrameShape();
-
   // Drop shadow.
   {
     // Update cache if necessary.
     const auto frameSize = _frame->size();
     const auto frameX = _frame->x();
     const auto frameY = _frame->y();
-    if (_dropShadowCache.frameSize != frameSize) {
+    if (_dropShadowCache.frameSize != frameSize
+        || _dropShadowCache.shadowPixmap.devicePixelRatioF() != _frame->devicePixelRatioF()) {
       updateDropShadowCache();
     }
     const auto dropShadowSize = _dropShadowCache.shadowPixmap.deviceIndependentSize();

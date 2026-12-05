@@ -27,7 +27,7 @@ void horizontal_blur(const T* in, T* out, const int w, const int h, const int r)
 
     for (int ch = 0; ch < C; ++ch) {
       fv[ch] = P == EdgePolicy::Extend ? in[ti * C + ch] : 0; // unused with Crop policy
-      lv[ch] = P == EdgePolicy::Extend ? in[(ti + w - 1) * C + ch] : 0; // unused with kcrop policy
+      lv[ch] = P == EdgePolicy::Extend ? in[(ti + w - 1) * C + ch] : 0; // unused with Crop policy
       val[ch] = P == EdgePolicy::Extend ? (r + 1) * fv[ch] : 0;
     }
 
