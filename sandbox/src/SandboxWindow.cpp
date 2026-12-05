@@ -66,8 +66,15 @@
 #include <QToolButton>
 #include <QTreeWidget>
 #include <QFont>
+#include <QDebug>
+#include <QLayout>
+#include <QPointer>
+#include <QScrollBar>
+#include <QStyleFactory>
+#include <QTimer>
 
 #include <random>
+#include <typeinfo>
 
 namespace oclero::qlementine::sandbox {
 
@@ -105,6 +112,69 @@ protected:
 
     return QObject::eventFilter(watched, evt);
   }
+};
+
+// Logs the QComboBox popup geometry each time it is shown, to check that rows are not hidden.
+class ComboBoxPopupDebugger : public QObject {
+public:
+  explicit ComboBoxPopupDebugger(QComboBox* comboBox)
+    : QObject(comboBox)
+    , _comboBox(comboBox) {
+    if (auto* popup = comboBox->view()->parentWidget()) {
+      popup->installEventFilter(this);
+    }
+  }
+
+  ~ComboBoxPopupDebugger() override = default;
+
+  static void logComboBox(const QComboBox* comboBox, const char* when) {
+    const auto* view = comboBox->view();
+    const auto* popup = view->parentWidget();
+    const auto* delegate = comboBox->itemDelegate();
+
+    auto rowsHeight = 0;
+    for (auto i = 0; i < comboBox->count(); ++i) {
+      rowsHeight += view->sizeHintForRow(i);
+    }
+
+    auto visibleScrollers = 0;
+    for (const auto* child : popup->findChildren<QWidget*>(Qt::FindDirectChildrenOnly)) {
+      if (child->inherits("QComboBoxPrivateScroller") && child->isVisible()) {
+        ++visibleScrollers;
+      }
+    }
+
+    const auto viewportHeight = view->viewport()->height();
+    qDebug().nospace().noquote() << "[" << comboBox->objectName() << " | " << when << "]"
+                                 << "\n  style: " << comboBox->style()->metaObject()->className()
+                                 << "\n  delegate: " << (delegate ? typeid(*delegate).name() : "null")
+                                 << "\n  sizeAdjustPolicy: " << comboBox->sizeAdjustPolicy()
+                                 << "\n  popup geometry: " << popup->geometry()
+                                 << " contentsMargins: " << popup->contentsMargins()
+                                 << " layoutMargins: " << popup->layout()->contentsMargins()
+                                 << "\n  view geometry: " << view->geometry() << " minSize: " << view->minimumSize()
+                                 << " maxSize: " << view->maximumSize() << "\n  viewport height: " << viewportHeight
+                                 << " rows height: " << rowsHeight
+                                 << " scrollbar max: " << view->verticalScrollBar()->maximum()
+                                 << " visible scrollers: " << visibleScrollers << "\n  => "
+                                 << (viewportHeight >= rowsHeight ? "all rows visible" : "ROWS HIDDEN");
+  }
+
+protected:
+  bool eventFilter(QObject* watched, QEvent* evt) override {
+    if (evt->type() == QEvent::Show) {
+      // Wait for QComboBox::showPopup() to finish.
+      QTimer::singleShot(0, this, [this]() {
+        if (_comboBox && _comboBox->view()->isVisible()) {
+          logComboBox(_comboBox, "popup shown");
+        }
+      });
+    }
+    return QObject::eventFilter(watched, evt);
+  }
+
+private:
+  QPointer<QComboBox> _comboBox;
 };
 
 class FontMetricsTestsWidget : public QWidget {
@@ -837,7 +907,7 @@ struct SandboxWindow::Impl {
       treeWidget->setHeaderHidden(true);
       treeWidget->setSelectionBehavior(QAbstractItemView::SelectRows);
 
-      for (auto i = 0; i < 3; ++i) {
+      for (auto i = 0; i < 4; ++i) {
         auto* root = new QTreeWidgetItem(treeWidget);
         root->setText(0, QString("Root %1").arg(i + 1));
         root->setIcon(0, getTestQIcon({ 16, 16 }));
@@ -869,6 +939,68 @@ struct SandboxWindow::Impl {
     }
 
     windowContentLayout->addWidget(combobox);
+  }
+
+  void setupUI_comboBoxPopupDebug() {
+    // Each combo logs its popup geometry when opened. Move the window near the bottom of
+    // the screen to check the clamping.
+    std::vector<QComboBox*> comboBoxes;
+    for (const auto itemCount : { 4, 8, 50 }) {
+      auto* combobox = new QComboBox(windowContent);
+      combobox->setObjectName(QString("combo with %1 items").arg(itemCount));
+      combobox->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+      for (auto i = 0; i < itemCount; ++i) {
+        combobox->addItem(getTestQIcon(), QString("ComboBox item %1").arg(i));
+      }
+      new ComboBoxPopupDebugger(combobox);
+      windowContentLayout->addWidget(combobox);
+      comboBoxes.push_back(combobox);
+    }
+
+    // Changes the application style at runtime: initial QlementineStyle -> Fusion -> new QlementineStyle -> initial.
+    // A temporary style is deleted by QApplication when replaced, which used to crash ComboBoxDelegate.
+    auto* button = new QPushButton(QStringLiteral("Switch to Fusion"), windowContent);
+    button->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+    const QPointer<QStyle> initialStyle = QApplication::style();
+    QObject::connect(button, &QPushButton::clicked, button, [button, initialStyle, comboBoxes, step = 0]() mutable {
+      if (!initialStyle)
+        return;
+
+      // Keep the initial style alive: QApplication deletes the styles it owns when replaced,
+      // and the ThemeManager is a child of the initial style.
+      if (initialStyle->parent() == qApp) {
+        initialStyle->setParent(nullptr);
+      }
+
+      step = (step + 1) % 3;
+      QStyle* nextStyle = nullptr;
+      QString nextButtonText;
+      switch (step) {
+        case 1:
+          nextStyle = QStyleFactory::create(QStringLiteral("Fusion"));
+          nextButtonText = QStringLiteral("Switch to a new QlementineStyle");
+          break;
+        case 2: {
+          auto* qlementineStyle = new QlementineStyle();
+          if (const auto* initialQlementineStyle = qobject_cast<const QlementineStyle*>(initialStyle.data())) {
+            qlementineStyle->setTheme(initialQlementineStyle->theme());
+          }
+          nextStyle = qlementineStyle;
+          nextButtonText = QStringLiteral("Switch back to the initial style");
+        } break;
+        default:
+          nextStyle = initialStyle;
+          nextButtonText = QStringLiteral("Switch to Fusion");
+          break;
+      }
+
+      QApplication::setStyle(nextStyle);
+      button->setText(nextButtonText);
+      for (const auto* combobox : comboBoxes) {
+        ComboBoxPopupDebugger::logComboBox(combobox, "after QApplication::setStyle()");
+      }
+    });
+    windowContentLayout->addWidget(button);
   }
 
   void setupUI_fontComboBox() {
@@ -2166,6 +2298,7 @@ SandboxWindow::SandboxWindow(ThemeManager* themeManager, QWidget* parent)
     // _impl->setupUI_comboBox();
     // _impl->setupUI_comboBoxVariants();
     // _impl->setupUI_comboBoxWithTreeView();
+    //_impl->setupUI_comboBoxPopupDebug();
     // _impl->setupUI_fontComboBox();
     // _impl->setupUI_listView();
     // _impl->setupUI_treeWidget();
