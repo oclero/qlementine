@@ -1329,14 +1329,11 @@ void QlementineStyle::drawPrimitive(PrimitiveElement pe, const QStyleOption* opt
       const auto frameRect = totalRect.marginsRemoved({ shadowPadding, shadowPadding, shadowPadding, shadowPadding });
       const auto dropShadowRadius = _impl->theme.spacing;
       const auto dropShadowOffsetY = shadowPadding / 3;
-      const auto dropShadowPixmap =
-        getDropShadowPixmap(frameRect.size(), radius, dropShadowRadius, _impl->theme.shadowColor1);
-      const auto dropShadowX = frameRect.x() + (frameRect.width() - dropShadowPixmap.width()) / 2;
-      const auto dropShadowY = frameRect.y() + (frameRect.height() - dropShadowPixmap.height()) / 2 + dropShadowOffsetY;
+      const auto dropShadowRect = QRectF(frameRect).translated(0., dropShadowOffsetY);
 
       const auto compMode = p->compositionMode();
       p->setCompositionMode(QPainter::CompositionMode::CompositionMode_Multiply);
-      p->drawPixmap(dropShadowX, dropShadowY, dropShadowPixmap);
+      drawRoundedRectDropShadow(p, dropShadowRect, radius, dropShadowRadius, _impl->theme.shadowColor1);
       p->setCompositionMode(compMode);
       // Avoid ugly antialiasing artefacts in the corners.
       const auto halfBorderW = borderW / 2.;
@@ -3381,7 +3378,6 @@ void QlementineStyle::drawComplexControl(
 
         // Draw handle.
         if (sliderOpt->subControls.testFlag(SC_SliderHandle) && handleRect.isValid()) {
-          static QPixmap dropShadowPixmap;
           const auto handleMouse = sliderOpt->activeSubControls == QStyle::SC_SliderHandle ? widgetMouse : mouse;
           const auto& handleBgColor = sliderHandleColor(handleMouse);
           const auto& currentHandleBgColor =
@@ -3390,30 +3386,45 @@ void QlementineStyle::drawComplexControl(
           p->setRenderHint(QPainter::Antialiasing, true);
 
           // Create drop shadow and keep it in cache.
-          if (dropShadowPixmap.isNull()) {
-            QPixmap inputPixmap(handleRect.size());
+          constexpr auto dropShadowBlurRadius = 2.;
+          const auto pixelRatio = p->device() ? p->device()->devicePixelRatioF() : 1.;
+          const auto& shadowColor = _impl->theme.shadowColor3;
+          const auto handleSize = handleRect.size();
+          const auto cacheKey = QStringLiteral("qlementine_sliderHandleShadow_%1_%2_%3_%4")
+                                  .arg(handleSize.width())
+                                  .arg(handleSize.height())
+                                  .arg(QString::number(pixelRatio, 'g', 17))
+                                  .arg(QString::number(shadowColor.rgba()));
+          QPixmap dropShadowPixmap;
+          if (!QPixmapCache::find(cacheKey, &dropShadowPixmap)) {
+            QPixmap inputPixmap(
+              QSize{ qRound(handleSize.width() * pixelRatio), qRound(handleSize.height() * pixelRatio) });
+            inputPixmap.setDevicePixelRatio(pixelRatio);
             inputPixmap.fill(Qt::transparent);
             {
               QPainter tmpPainter(&inputPixmap);
               tmpPainter.setRenderHint(QPainter::Antialiasing, true);
               tmpPainter.setPen(Qt::NoPen);
               tmpPainter.setBrush(Qt::black);
-              tmpPainter.drawEllipse(QRect{ QPoint{ 0, 0 }, handleRect.size() });
+              tmpPainter.drawEllipse(QRectF{ QPointF{ 0., 0. }, QSizeF{ handleSize } });
             }
-            constexpr auto dropShadowBlurRadius = 2.;
-            dropShadowPixmap =
-              qlementine::getDropShadowPixmap(inputPixmap, dropShadowBlurRadius, _impl->theme.shadowColor3);
+            dropShadowPixmap = qlementine::getDropShadowPixmap(inputPixmap, dropShadowBlurRadius, shadowColor);
+            QPixmapCache::insert(cacheKey, dropShadowPixmap);
           }
 
           // Draw drop shadow centered below handle.
           {
             constexpr auto dropShadowOffsetY = 0.5;
-            const auto dropShadowX = handleRect.x() + (handleRect.width() - dropShadowPixmap.width()) / 2;
+            const auto dropShadowSize = dropShadowPixmap.deviceIndependentSize();
+            const auto dropShadowX = handleRect.x() + (handleRect.width() - dropShadowSize.width()) / 2.;
+            // Align on device pixels, so the pixmap isn't resampled.
             const auto dropShadowY =
-              handleRect.y() + (handleRect.height() - dropShadowPixmap.height()) / 2. + dropShadowOffsetY;
+              std::floor((handleRect.y() + (handleRect.height() - dropShadowSize.height()) / 2. + dropShadowOffsetY)
+                         * pixelRatio)
+              / pixelRatio;
             const auto compModebackup = p->compositionMode();
             p->setCompositionMode(QPainter::CompositionMode::CompositionMode_Multiply);
-            p->drawPixmap(dropShadowX, int(dropShadowY), dropShadowPixmap);
+            p->drawPixmap(QPointF{ dropShadowX, dropShadowY }, dropShadowPixmap);
             p->setCompositionMode(compModebackup);
           }
 
