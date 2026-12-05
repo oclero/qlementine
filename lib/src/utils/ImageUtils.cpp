@@ -310,8 +310,10 @@ QImage getBlurredImage(const QImage& inputImage, double blurRadius) {
   if (inputImage.isNull())
     return {};
 
-  auto input = inputImage.copy();
-  auto output = inputImage.copy();
+  // The blur works on 4 interleaved 8-bit channels, without padding at the end of the rows.
+  // Blurring premultiplied pixels also avoids dark halos around transparent areas.
+  auto input = inputImage.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+  auto output = input.copy();
   auto* inputData = input.bits();
   auto* outputData = output.bits();
   constexpr auto channelCount = 4; // ARGB
