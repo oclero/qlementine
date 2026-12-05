@@ -10,10 +10,10 @@
 #include <QPixmapCache>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
-#include <vector>
 
 namespace oclero::qlementine {
 namespace {
@@ -22,37 +22,68 @@ QImage makeBlurredAlphaMask(QPixmap const& input, double blurRadius, int padding
   if (input.isNull())
     return {};
 
-  const auto source = input.toImage().convertToFormat(QImage::Format_Alpha8);
   const auto pixelRatio = input.devicePixelRatioF();
   const auto actualPadding = static_cast<int>(std::ceil(std::max(padding, 0) * pixelRatio));
-  const auto extendedSize = source.size() + QSize{ 2 * actualPadding, 2 * actualPadding };
+  const auto extendedSize = input.size() + QSize{ 2 * actualPadding, 2 * actualPadding };
   const auto width = extendedSize.width();
   const auto height = extendedSize.height();
-  const auto bufferSize = static_cast<size_t>(width) * static_cast<size_t>(height);
-  std::vector<uint8_t> inputBuffer(bufferSize, 0);
-  std::vector<uint8_t> outputBuffer(bufferSize);
+  QImage extendedAlpha(extendedSize, QImage::Format_Alpha8);
+  if (extendedAlpha.isNull())
+    return {};
+  extendedAlpha.fill(0);
+  extendedAlpha.setDevicePixelRatio(pixelRatio);
 
-  // QImage scanlines are 4-byte aligned, so copy row by row.
-  for (auto y = 0; y < source.height(); ++y) {
-    const auto* sourceRow = source.constScanLine(y);
-    auto* targetRow =
-      inputBuffer.data() + static_cast<size_t>(y + actualPadding) * static_cast<size_t>(width) + actualPadding;
-    std::memcpy(targetRow, sourceRow, static_cast<size_t>(source.width()));
+  {
+    const auto source = input.toImage().convertToFormat(QImage::Format_Alpha8);
+    if (source.isNull())
+      return {};
+
+    // Copy the source alpha into the padded image. BlurUtils honors each image's row stride.
+    for (auto y = 0; y < source.height(); ++y) {
+      const auto* sourceRow = source.constScanLine(y);
+      auto* targetRow = extendedAlpha.scanLine(y + actualPadding) + actualPadding;
+      std::memcpy(targetRow, sourceRow, static_cast<size_t>(source.width()));
+    }
   }
 
-  auto* inputData = inputBuffer.data();
-  auto* outputData = outputBuffer.data();
+  QImage horizontalTemporary(extendedSize, QImage::Format_Alpha8);
+  QImage transposedAlpha(QSize{ height, width }, QImage::Format_Alpha8);
+  QImage transposedTemporary(QSize{ height, width }, QImage::Format_Alpha8);
+  if (horizontalTemporary.isNull() || transposedAlpha.isNull() || transposedTemporary.isNull())
+    return {};
+
+  horizontalTemporary.setDevicePixelRatio(pixelRatio);
+  transposedAlpha.setDevicePixelRatio(pixelRatio);
+  transposedTemporary.setDevicePixelRatio(pixelRatio);
+
   const auto sigma = blurRadius * pixelRatio / pixelToSigma;
-  // fast_gaussian_blur swaps the pointers, so outputData points to the result.
-  fast_gaussian_blur(inputData, outputData, width, height, 1, sigma);
+  std::array<int, 3> boxes{};
+  sigma_to_box_radius(boxes.data(), sigma, static_cast<int>(boxes.size()));
 
-  QImage blurredAlpha(extendedSize, QImage::Format_Alpha8);
-  for (auto y = 0; y < height; ++y) {
-    const auto* sourceRow = outputData + static_cast<size_t>(y) * static_cast<size_t>(width);
-    std::memcpy(blurredAlpha.scanLine(y), sourceRow, static_cast<size_t>(width));
+  auto currentStride = extendedAlpha.bytesPerLine();
+  auto nextStride = horizontalTemporary.bytesPerLine();
+  auto* current = extendedAlpha.bits();
+  auto* next = horizontalTemporary.bits();
+  for (const auto radius : boxes) {
+    horizontal_blur<uint8_t, 1>(current, next, width, height, radius, currentStride, nextStride);
+    std::swap(current, next);
+    std::swap(currentStride, nextStride);
   }
-  blurredAlpha.setDevicePixelRatio(pixelRatio);
-  return blurredAlpha;
+
+  auto transposedStride = transposedAlpha.bytesPerLine();
+  auto transposedTemporaryStride = transposedTemporary.bytesPerLine();
+  flip_block<uint8_t, 1>(current, transposedAlpha.bits(), width, height, currentStride, transposedStride);
+
+  current = transposedAlpha.bits();
+  next = transposedTemporary.bits();
+  for (const auto radius : boxes) {
+    horizontal_blur<uint8_t, 1>(current, next, height, width, radius, transposedStride, transposedTemporaryStride);
+    std::swap(current, next);
+    std::swap(transposedStride, transposedTemporaryStride);
+  }
+
+  flip_block<uint8_t, 1>(current, extendedAlpha.bits(), height, width, transposedStride, extendedAlpha.bytesPerLine());
+  return extendedAlpha;
 }
 
 QImage colorizeAlphaMask(QImage const& alphaMask, QColor const& color) {

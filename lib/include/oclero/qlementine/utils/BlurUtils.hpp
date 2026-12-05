@@ -77,7 +77,8 @@ private:
 
 // Sliding window with clamped indices, used when the kernel is wider than the row.
 template<typename T, int C, EdgePolicy P>
-void horizontal_blur_large_radius(const T* in, T* out, const int w, const int h, const int r) {
+void horizontal_blur_large_radius(
+  const T* in, T* out, const int w, const int h, const int r, const int inStride, const int outStride) {
   using Accumulator = BlurAccumulator<T>;
   const BoxAverage<T> average(r);
   const auto clampIndex = [w](const int index) {
@@ -85,8 +86,8 @@ void horizontal_blur_large_radius(const T* in, T* out, const int w, const int h,
   };
 
   for (int i = 0; i < h; ++i) {
-    const T* inRow = in + static_cast<std::ptrdiff_t>(i) * w * C;
-    T* outRow = out + static_cast<std::ptrdiff_t>(i) * w * C;
+    const T* inRow = in + static_cast<std::ptrdiff_t>(i) * inStride;
+    T* outRow = out + static_cast<std::ptrdiff_t>(i) * outStride;
 
     for (int ch = 0; ch < C; ++ch) {
       // Window is [j - r, j + r].
@@ -128,30 +129,34 @@ void horizontal_blur_large_radius(const T* in, T* out, const int w, const int h,
 }
 } // namespace detail
 
+// Strides are measured in T elements, not bytes.
 template<typename T, int C, EdgePolicy P = EdgePolicy::Extend>
-void horizontal_blur(const T* in, T* out, const int w, const int h, const int r) {
+void horizontal_blur(
+  const T* in, T* out, const int w, const int h, const int r, const int inStride, const int outStride) {
   if (w <= 0 || h <= 0)
     return;
 
   // The fast path below reads and writes out of the row when the kernel is wider than the row.
   if (w <= 2 * r) {
-    detail::horizontal_blur_large_radius<T, C, P>(in, out, w, h, r);
+    detail::horizontal_blur_large_radius<T, C, P>(in, out, w, h, r, inStride, outStride);
     return;
   }
 
   using Accumulator = detail::BlurAccumulator<T>;
   const detail::BoxAverage<T> average(r);
   for (int i = 0; i < h; i++) {
-    int ti = i * w;
-    int li = ti;
-    int ri = ti + r;
+    const auto* inRow = in + static_cast<std::ptrdiff_t>(i) * inStride;
+    auto* outRow = out + static_cast<std::ptrdiff_t>(i) * outStride;
+    int ti = 0;
+    int li = 0;
+    int ri = r;
     [[maybe_unused]] std::array<Accumulator, C> fv{}, lv{}; // Unused with Crop policy.
     std::array<Accumulator, C> val{};
 
     if constexpr (P == EdgePolicy::Extend) {
       for (int ch = 0; ch < C; ++ch) {
-        fv[ch] = static_cast<Accumulator>(in[ti * C + ch]);
-        lv[ch] = static_cast<Accumulator>(in[(ti + w - 1) * C + ch]);
+        fv[ch] = static_cast<Accumulator>(inRow[ti * C + ch]);
+        lv[ch] = static_cast<Accumulator>(inRow[(ti + w - 1) * C + ch]);
         val[ch] = static_cast<Accumulator>(r + 1) * fv[ch];
       }
     }
@@ -159,19 +164,19 @@ void horizontal_blur(const T* in, T* out, const int w, const int h, const int r)
     // initial accumulation
     for (int j = 0; j < r; j++) {
       for (int ch = 0; ch < C; ++ch) {
-        val[ch] += static_cast<Accumulator>(in[(ti + j) * C + ch]);
+        val[ch] += static_cast<Accumulator>(inRow[(ti + j) * C + ch]);
       }
     }
 
     // left border - filter kernel is incomplete
     for (int j = 0; j <= r; j++, ri++, ti++) {
       for (int ch = 0; ch < C; ++ch) {
-        val[ch] += static_cast<Accumulator>(in[ri * C + ch]);
+        val[ch] += static_cast<Accumulator>(inRow[ri * C + ch]);
         if constexpr (P == EdgePolicy::Extend) {
           val[ch] -= fv[ch];
-          out[ti * C + ch] = average(val[ch]);
+          outRow[ti * C + ch] = average(val[ch]);
         } else {
-          out[ti * C + ch] = detail::roundedDivide<T>(val[ch], static_cast<Accumulator>(r + j + 1));
+          outRow[ti * C + ch] = detail::roundedDivide<T>(val[ch], static_cast<Accumulator>(r + j + 1));
         }
       }
     }
@@ -179,24 +184,29 @@ void horizontal_blur(const T* in, T* out, const int w, const int h, const int r)
     // center of the image - filter kernel is complete
     for (int j = r + 1; j < w - r; j++, ri++, ti++, li++) {
       for (int ch = 0; ch < C; ++ch) {
-        val[ch] += static_cast<Accumulator>(in[ri * C + ch]) - static_cast<Accumulator>(in[li * C + ch]);
-        out[ti * C + ch] = average(val[ch]);
+        val[ch] += static_cast<Accumulator>(inRow[ri * C + ch]) - static_cast<Accumulator>(inRow[li * C + ch]);
+        outRow[ti * C + ch] = average(val[ch]);
       }
     }
 
     // right border - filter kernel is incomplete
     for (int j = w - r; j < w; j++, ti++, li++) {
       for (int ch = 0; ch < C; ++ch) {
-        val[ch] -= static_cast<Accumulator>(in[li * C + ch]);
+        val[ch] -= static_cast<Accumulator>(inRow[li * C + ch]);
         if constexpr (P == EdgePolicy::Extend) {
           val[ch] += lv[ch];
-          out[ti * C + ch] = average(val[ch]);
+          outRow[ti * C + ch] = average(val[ch]);
         } else {
-          out[ti * C + ch] = detail::roundedDivide<T>(val[ch], static_cast<Accumulator>(r + w - j));
+          outRow[ti * C + ch] = detail::roundedDivide<T>(val[ch], static_cast<Accumulator>(r + w - j));
         }
       }
     }
   }
+}
+
+template<typename T, int C, EdgePolicy P = EdgePolicy::Extend>
+void horizontal_blur(const T* in, T* out, const int w, const int h, const int r) {
+  horizontal_blur<T, C, P>(in, out, w, h, r, w * C, w * C);
 }
 
 template<typename T>
@@ -220,29 +230,52 @@ void horizontal_blur(const T* in, T* out, const int w, const int h, const int ch
   }
 }
 
+template<typename T>
+void horizontal_blur(const T* in, T* out, const int w, const int h, const int channelCount, const int r,
+  const int inStride, const int outStride) {
+  switch (channelCount) {
+    case 1:
+      horizontal_blur<T, 1>(in, out, w, h, r, inStride, outStride);
+      break;
+    case 2:
+      horizontal_blur<T, 2>(in, out, w, h, r, inStride, outStride);
+      break;
+    case 3:
+      horizontal_blur<T, 3>(in, out, w, h, r, inStride, outStride);
+      break;
+    case 4:
+      horizontal_blur<T, 4>(in, out, w, h, r, inStride, outStride);
+      break;
+    default:
+      assert(((void) "Number of channels not supported", false)); // NOLINT
+      break;
+  }
+}
+
+// Strides are measured in T elements, not bytes.
 template<typename T, int C>
-void flip_block(const T* in, T* out, const int w, const int h) {
+void flip_block(const T* in, T* out, const int w, const int h, const int inStride, const int outStride) {
   constexpr int block = 256 / C;
   for (int x = 0; x < w; x += block) {
     for (int y = 0; y < h; y += block) {
-      const T* p = in + y * w * C + x * C;
-      T* q = out + y * C + x * h * C;
-
-      const int blockx = std::min(w, x + block) - x;
-      const int blocky = std::min(h, y + block) - y;
-      for (int xx = 0; xx < blockx; xx++) {
-        for (int yy = 0; yy < blocky; yy++) {
+      const auto endX = std::min(w, x + block);
+      const auto endY = std::min(h, y + block);
+      for (auto xx = x; xx < endX; ++xx) {
+        for (auto yy = y; yy < endY; ++yy) {
+          const T* p = in + static_cast<std::ptrdiff_t>(yy) * inStride + xx * C;
+          T* q = out + static_cast<std::ptrdiff_t>(xx) * outStride + yy * C;
           for (int k = 0; k < C; k++) {
             q[k] = p[k];
           }
-          p += w * C;
-          q += C;
         }
-        p += -blocky * w * C + C;
-        q += -blocky * C + h * C;
       }
     }
   }
+}
+
+template<typename T, int C>
+void flip_block(const T* in, T* out, const int w, const int h) {
+  flip_block<T, C>(in, out, w, h, w * C, h * C);
 }
 
 template<typename T>
@@ -259,6 +292,28 @@ void flip_block(const T* in, T* out, const int w, const int h, const int channel
       break;
     case 4:
       flip_block<T, 4>(in, out, w, h);
+      break;
+    default:
+      assert(((void) "Number of channels not supported", false)); // NOLINT
+      break;
+  }
+}
+
+template<typename T>
+void flip_block(
+  const T* in, T* out, const int w, const int h, const int channelCount, const int inStride, const int outStride) {
+  switch (channelCount) {
+    case 1:
+      flip_block<T, 1>(in, out, w, h, inStride, outStride);
+      break;
+    case 2:
+      flip_block<T, 2>(in, out, w, h, inStride, outStride);
+      break;
+    case 3:
+      flip_block<T, 3>(in, out, w, h, inStride, outStride);
+      break;
+    case 4:
+      flip_block<T, 4>(in, out, w, h, inStride, outStride);
       break;
     default:
       assert(((void) "Number of channels not supported", false)); // NOLINT
