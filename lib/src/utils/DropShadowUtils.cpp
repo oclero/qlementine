@@ -151,6 +151,26 @@ QPixmap computeRoundedRectDropShadow(
   return computeDropShadowPixmap(shapePixmap, blurRadius, color, rectDropShadowPadding(blurRadius));
 }
 
+// Same as computeRoundedRectDropShadow(), but cached by size. Used when the shape is too small for the 9-patch.
+QPixmap getCachedRoundedRectDropShadow(
+  QSize const& deviceSize, double borderRadius, double blurRadius, QColor const& color, double pixelRatio) {
+  const auto cacheKey = QStringLiteral("qlementine_rectDropShadow_%1_%2_%3_%4_%5_%6")
+                          .arg(deviceSize.width())
+                          .arg(deviceSize.height())
+                          .arg(QString::number(borderRadius, 'g', 17))
+                          .arg(QString::number(blurRadius, 'g', 17))
+                          .arg(QString::number(color.rgba()))
+                          .arg(QString::number(pixelRatio, 'g', 17));
+  QPixmap result;
+  if (!QPixmapCache::find(cacheKey, &result)) {
+    result = computeRoundedRectDropShadow(deviceSize, borderRadius, blurRadius, color, pixelRatio);
+    if (!result.isNull()) {
+      QPixmapCache::insert(cacheKey, result);
+    }
+  }
+  return result;
+}
+
 // Width (in device pixels) of the stretchable section of the 9-patch.
 constexpr auto ninePatchMiddleSize = 4;
 
@@ -240,6 +260,10 @@ QPixmap getDropShadowPixmap(QPixmap const& input, double blurRadius, QColor cons
   return computeDropShadowPixmap(input, blurRadius, color, blurRadiusNecessarySpace(blurRadius));
 }
 
+QPixmap getDropShadowPixmap(QSize const& size, double borderRadius, double blurRadius, QColor const& color) {
+  return getDropShadowPixmap(size, borderRadius, blurRadius, color, 1.);
+}
+
 QPixmap getDropShadowPixmap(
   QSize const& size, double borderRadius, double blurRadius, QColor const& color, double pixelRatio) {
   if (size.isEmpty() || !std::isfinite(pixelRatio) || pixelRatio <= 0.)
@@ -247,7 +271,7 @@ QPixmap getDropShadowPixmap(
 
   const auto deviceSize = QSize{ qRound(size.width() * pixelRatio), qRound(size.height() * pixelRatio) };
   if (blurRadius * pixelRatio < .5 || !canUseNinePatch(size, borderRadius, blurRadius, pixelRatio))
-    return computeRoundedRectDropShadow(deviceSize, borderRadius, blurRadius, color, pixelRatio);
+    return getCachedRoundedRectDropShadow(deviceSize, borderRadius, blurRadius, color, pixelRatio);
 
   const auto ninePatch = getRoundedRectShadowNinePatch(borderRadius, blurRadius, color, pixelRatio);
   if (ninePatch.pixmap.isNull())
@@ -278,7 +302,7 @@ void drawRoundedRectDropShadow(
   if (!canUseNinePatch(rect.size(), borderRadius, blurRadius, pixelRatio)) {
     // Too small to be stretched: blur the whole shape.
     const auto shadow =
-      computeRoundedRectDropShadow(QSize{ qRound(rect.width() * pixelRatio), qRound(rect.height() * pixelRatio) },
+      getCachedRoundedRectDropShadow(QSize{ qRound(rect.width() * pixelRatio), qRound(rect.height() * pixelRatio) },
         borderRadius, blurRadius, color, pixelRatio);
     const auto shadowSize = shadow.deviceIndependentSize();
     p->drawPixmap(
