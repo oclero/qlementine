@@ -157,7 +157,7 @@ A button that opens a `Popover` when clicked.
 
 ## RankingControl
 
-A row of stars that lets the user rank something. Set the number of stars with `setMaximum()` (5 by default) and the current ranking with `setValue()`. Hovering a star previews the ranking and clicking it selects it, emitting `valueChanged()`. Clicking the current value again resets it to 0, unless `setClearEnabled(false)` is used. The arrow keys, `Home` and `End` change the value from the keyboard.
+A row of stars that lets the user rank something. Set the number of stars with `setMaximum()` (5 by default) and the current ranking with `setValue()`. Hovering a star previews the ranking and clicking it selects it, emitting `valueChanged()`. Clicking the current value again resets it to 0, unless `setClearEnabled(false)` is used. It can be focused with `Tab`, and the arrow keys, `Home` and `End` change the value from the keyboard.
 
 - `setHalfStepsEnabled()` allows to select half stars.
 - `setPlaceholderValue()` shows a dimmed ranking, such as an average, while the user hasn't ranked yet.
