@@ -29,8 +29,13 @@ int main(int argc, char* argv[]) {
 #if USE_CUSTOM_STYLE
   // Custom QStyle.
   auto* style = new oclero::qlementine::QlementineStyle(&qApplication);
+
+  // Theme manager. Created before the style setters apply its palette, so it can capture the system accent color.
+  auto* themeManager = new oclero::qlementine::ThemeManager(style);
+
   style->setAnimationsEnabled(true);
   style->setAutoIconColor(oclero::qlementine::AutoIconColor::TextColor);
+  style->setToolTipMatchesTheme(true);
   style->setIconPathGetter(oclero::qlementine::icons::fromFreeDesktop);
   qApplication.setStyle(style);
 
@@ -38,12 +43,12 @@ int main(int argc, char* argv[]) {
   oclero::qlementine::icons::initializeIconTheme();
   QIcon::setThemeName("qlementine");
 
-  // Theme manager.
-  auto* themeManager = new oclero::qlementine::ThemeManager(style);
+  // Load themes.
   themeManager->loadDirectory(":/qlementine/resources/themes");
 
   // Define theme on QStyle.
   themeManager->setCurrentTheme("Light");
+  themeManager->setUseSystemAccentColor(true);
 #endif
 
   auto window = std::make_unique<oclero::qlementine::showcase::ShowcaseWindow>(themeManager);
