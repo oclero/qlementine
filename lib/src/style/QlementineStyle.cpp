@@ -1656,8 +1656,8 @@ void QlementineStyle::drawControl(ControlElement ce, const QStyleOption* opt, QP
       if (const auto* optProgressBar = qstyleoption_cast<const QStyleOptionProgressBar*>(opt)) {
         // Background.
         const auto radius = (optProgressBar->state.testFlag(State_Horizontal) ? optProgressBar->rect.height()
-                                                                               : optProgressBar->rect.width()) /
-                            2.;
+                                                                              : optProgressBar->rect.width())
+                            / 2.;
         const auto mouse = getMouseState(optProgressBar->state);
         const auto& color = progressBarGrooveColor(mouse);
         drawRoundedRect(p, optProgressBar->rect, color, radius);
@@ -1682,7 +1682,8 @@ void QlementineStyle::drawControl(ControlElement ce, const QStyleOption* opt, QP
           const auto valueRectW = static_cast<int>(optProgressBar->rect.width() * 0.25);
           const auto valueRectX = optProgressBar->rect.x() + (optProgressBar->rect.width() - valueRectW) * currentRatio;
           const auto valueRectH = static_cast<int>(optProgressBar->rect.height() * 0.25);
-          const auto valueRectY = optProgressBar->rect.y() + (optProgressBar->rect.height() - valueRectH) * currentRatio;
+          const auto valueRectY =
+            optProgressBar->rect.y() + (optProgressBar->rect.height() - valueRectH) * currentRatio;
           const auto valueRect =
             horizontal ? QRectF(valueRectX, optProgressBar->rect.y(), valueRectW, optProgressBar->rect.height())
                        : QRectF(optProgressBar->rect.x(), valueRectY, optProgressBar->rect.width(), valueRectH);
@@ -1695,7 +1696,8 @@ void QlementineStyle::drawControl(ControlElement ce, const QStyleOption* opt, QP
           const auto progress = optProgressBar->progress;
           const auto currentProgress = _impl->animations.animateProgress(w, progress, _impl->theme.animationDuration);
           drawProgressBarValueRect(p, optProgressBar->rect, color, optProgressBar->minimum, optProgressBar->maximum,
-            currentProgress, radius, horizontal ? optProgressBar->invertedAppearance : !optProgressBar->invertedAppearance,
+            currentProgress, radius,
+            horizontal ? optProgressBar->invertedAppearance : !optProgressBar->invertedAppearance,
             horizontal ? Qt::Horizontal : Qt::Vertical);
         }
       }
@@ -2300,8 +2302,9 @@ void QlementineStyle::drawControl(ControlElement ce, const QStyleOption* opt, QP
       if (const auto* focusFrame = qobject_cast<const QFocusFrame*>(w)) {
         const auto* monitoredWidget = focusFrame->widget();
         const auto* itemListWidget = qobject_cast<const AbstractItemListWidget*>(monitoredWidget);
-        const auto hasFocus =
-          monitoredWidget ? monitoredWidget->hasFocus() && (!itemListWidget || itemListWidget->hasKeyboardFocus()) : false;
+        const auto hasFocus = monitoredWidget
+                                ? monitoredWidget->hasFocus() && (!itemListWidget || itemListWidget->hasKeyboardFocus())
+                                : false;
         const auto borderW = _impl->theme.focusBorderWidth;
 
         QStyleOptionFocusRoundedRect optFocus;
@@ -2574,13 +2577,15 @@ void QlementineStyle::drawControl(ControlElement ce, const QStyleOption* opt, QP
           const auto calendarDateRow = optItem->index.row() - calendarHeaderRows;
           const auto calendarDay = optItem->text.toInt();
           const auto calendarOutOfMonth =
-            calendarSelectable && ((calendarDateRow == 0 && calendarDay > 7) || (calendarDateRow >= 3 && calendarDay < 15));
+            calendarSelectable
+            && ((calendarDateRow == 0 && calendarDay > 7) || (calendarDateRow >= 3 && calendarDay < 15));
           p->setFont(optItem->font);
           p->setBrush(Qt::NoBrush);
-          p->setPen(calendarSelected                              ? _impl->theme.primaryColorForeground
-                    : !calendarSelectable                         ? _impl->theme.secondaryAlternativeColor
-                    : !optItem->state.testFlag(State_Enabled) || calendarOutOfMonth ? _impl->theme.secondaryColorDisabled
-                                                                                    : _impl->theme.secondaryColor);
+          p->setPen(calendarSelected      ? _impl->theme.primaryColorForeground
+                    : !calendarSelectable ? _impl->theme.secondaryAlternativeColor
+                    : !optItem->state.testFlag(State_Enabled) || calendarOutOfMonth
+                      ? _impl->theme.secondaryColorDisabled
+                      : _impl->theme.secondaryColor);
           p->drawText(optItem->rect, Qt::AlignCenter | Qt::TextSingleLine, optItem->text);
           return;
         }
@@ -3323,8 +3328,7 @@ void QlementineStyle::drawComplexControl(
         const auto handleRect = QlementineStyleImpl::sliderHandleRect(*this, *sliderOpt, currentProgress, w);
         const auto disabled = mouse == MouseState::Disabled;
         const auto horizontal = sliderOpt->orientation == Qt::Horizontal;
-        const auto handleClipRect =
-          horizontal ? handleRect.adjusted(1, 0, -1, 0) : handleRect.adjusted(0, 1, 0, -1);
+        const auto handleClipRect = horizontal ? handleRect.adjusted(1, 0, -1, 0) : handleRect.adjusted(0, 1, 0, -1);
 
         // Draw tickmarks.
         if (sliderOpt->subControls.testFlag(SC_SliderTickmarks) && sliderOpt->tickPosition != QSlider::NoTicks) {
@@ -3367,11 +3371,11 @@ void QlementineStyle::drawComplexControl(
           if (disabled) {
             p->restore();
           }
-          const auto valueRect =
-            horizontal ? (sliderOpt->upsideDown ? grooveRect.adjusted(handleRect.width() - 1, 0, 0, 0)
-                                                : grooveRect.adjusted(0, 0, -handleRect.width() + 1, 0))
-                       : (sliderOpt->upsideDown ? grooveRect.adjusted(0, handleRect.height() - 1, 0, 0)
-                                                : grooveRect.adjusted(0, 0, 0, -handleRect.height() + 1));
+          const auto valueRect = horizontal
+                                   ? (sliderOpt->upsideDown ? grooveRect.adjusted(handleRect.width() - 1, 0, 0, 0)
+                                                            : grooveRect.adjusted(0, 0, -handleRect.width() + 1, 0))
+                                   : (sliderOpt->upsideDown ? grooveRect.adjusted(0, handleRect.height() - 1, 0, 0)
+                                                            : grooveRect.adjusted(0, 0, 0, -handleRect.height() + 1));
           drawProgressBarValueRect(
             p, valueRect, valueColor, min, max, currentProgress, radius, sliderOpt->upsideDown, sliderOpt->orientation);
         }
@@ -4732,11 +4736,11 @@ int QlementineStyle::pixelMetric(PixelMetric m, const QStyleOption* opt, const Q
     case PM_SliderSpaceAvailable:
       if (const auto* optSlider = qstyleoption_cast<const QStyleOptionSlider*>(opt)) {
         if (optSlider->orientation == Qt::Horizontal) {
-          return optSlider->rect.width() - pixelMetric(PM_SliderLength, optSlider, w) -
-                 pixelMetric(PM_FocusFrameHMargin, optSlider, w);
+          return optSlider->rect.width() - pixelMetric(PM_SliderLength, optSlider, w)
+                 - pixelMetric(PM_FocusFrameHMargin, optSlider, w);
         }
-        return optSlider->rect.height() - pixelMetric(PM_SliderLength, optSlider, w) -
-               pixelMetric(PM_FocusFrameVMargin, optSlider, w);
+        return optSlider->rect.height() - pixelMetric(PM_SliderLength, optSlider, w)
+               - pixelMetric(PM_FocusFrameVMargin, optSlider, w);
       }
       break;
     case PM_MaximumDragDistance:
@@ -6380,7 +6384,9 @@ QColor QlementineStyle::groupBoxBackgroundColor(MouseState const mouse) const {
     return _impl->theme.backgroundColorMainTransparent;
   } else {
     const auto darkBackground = _impl->theme.backgroundColorMain2.lightnessF() < 0.5;
-    return colorWithAlphaF(_impl->theme.secondaryColor, darkBackground ? 0.06 : 0.04);
+    const auto overlay = colorWithAlphaF(_impl->theme.secondaryColor, darkBackground ? 0.06 : 0.04);
+    const auto& background = darkBackground ? _impl->theme.backgroundColorMain2 : _impl->theme.backgroundColorMain1;
+    return getColorSourceOver(background, overlay);
   }
 }
 
