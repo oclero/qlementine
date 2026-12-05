@@ -3112,6 +3112,12 @@ QRect QlementineStyle::subElementRect(SubElement se, const QStyleOption* opt, co
       //qDebug() << "SE_ToolBarHandle";
       break;
     case SE_ShapedFrameContents:
+      // Keep space for the drop shadow around the QComboBox popup. Using the frame width (instead of
+      // the layout's margins) lets QComboBox::showPopup() take this space into account.
+      if (w != nullptr && w->inherits("QComboBoxPrivateContainer")) {
+        const auto margin = _impl->theme.spacing + _impl->theme.borderWidth;
+        return opt->rect.marginsRemoved({ margin, margin, margin, margin });
+      }
       break;
     default:
       break;
@@ -5325,10 +5331,10 @@ void QlementineStyle::polish(QWidget* w) {
   polishCommonWidget(w);
   polishExternalFocusFrame(w, _impl->polishedWidgets, polishedWidgetInfo, eventFiltersInstalled);
   polishMenu(w, _impl->polishedWidgets, polishedWidgetInfo, eventFiltersInstalled);
-  polishComboBoxPopup(w, *this);
+  polishComboBoxPopup(w, _impl->polishedWidgets, polishedWidgetInfo, eventFiltersInstalled);
   polishVerticalCompression(w);
   polishMouseWheelBlocker(w, _impl->polishedWidgets, polishedWidgetInfo, eventFiltersInstalled);
-  polishComboBox(*this, w);
+  polishComboBox(*this, w, _impl->polishedWidgets, polishedWidgetInfo, eventFiltersInstalled);
   polishTabBar(w, _impl->polishedWidgets, polishedWidgetInfo, eventFiltersInstalled);
   polishCalendarWidget(w);
 
