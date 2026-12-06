@@ -1,0 +1,1406 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Official documentation for the Qlementine library">
+      
+      
+        <meta name="author" content="Olivier Cléro">
+      
+      
+      
+        <link rel="prev" href="../theme/">
+      
+      
+        <link rel="next" href="../utilities/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Widgets - Qlementine Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CFira+Code:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"Fira Code"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#widgets" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Qlementine Documentation" class="md-header__button md-logo" aria-label="Qlementine Documentation" data-md-component="logo">
+      
+  <img src="../assets/images/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Qlementine Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Widgets
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Qlementine Documentation" class="md-nav__button md-logo" aria-label="Qlementine Documentation" data-md-component="logo">
+      
+  <img src="../assets/images/logo.svg" alt="logo">
+
+    </a>
+    Qlementine Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Widgets
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Widgets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#aboutdialog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AboutDialog
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#abstractitemlistwidget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AbstractItemListWidget
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#action" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Action
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#actionbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ActionButton
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#colorbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ColorButton
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#coloreditor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ColorEditor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commandlinkbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CommandLinkButton
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#emptystate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EmptyState
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#expander" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Expander
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flowlayout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FlowLayout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#groupbox" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GroupBox
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#iconselector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IconSelector
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#iconwidget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IconWidget
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#label" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Label
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lineedit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LineEdit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#loadingring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LoadingRing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#loadingspinner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LoadingSpinner
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#menu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Menu
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#navigationbar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NavigationBar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#navigationsidebar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NavigationSidebar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#navigationview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NavigationView
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notificationbadge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NotificationBadge
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pagedots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PageDots
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pillbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PillButton
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#popover" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Popover
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#popoverbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PopoverButton
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rankingcontrol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RankingControl
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#roundedfocusframe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RoundedFocusFrame
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#segmentedcontrol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SegmentedControl
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sheet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sheet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#statusbadgewidget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StatusBadgeWidget
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#switch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Switch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#titlebar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TitleBar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unifiedwindow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UnifiedWindow
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../utilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Utilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#aboutdialog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AboutDialog
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#abstractitemlistwidget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AbstractItemListWidget
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#action" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Action
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#actionbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ActionButton
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#colorbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ColorButton
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#coloreditor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ColorEditor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commandlinkbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CommandLinkButton
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#emptystate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EmptyState
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#expander" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Expander
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flowlayout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FlowLayout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#groupbox" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GroupBox
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#iconselector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IconSelector
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#iconwidget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IconWidget
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#label" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Label
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lineedit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LineEdit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#loadingring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LoadingRing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#loadingspinner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LoadingSpinner
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#menu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Menu
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#navigationbar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NavigationBar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#navigationsidebar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NavigationSidebar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#navigationview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NavigationView
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notificationbadge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NotificationBadge
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pagedots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PageDots
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pillbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PillButton
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#popover" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Popover
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#popoverbutton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PopoverButton
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rankingcontrol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RankingControl
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#roundedfocusframe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RoundedFocusFrame
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#segmentedcontrol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SegmentedControl
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sheet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sheet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#statusbadgewidget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StatusBadgeWidget
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#switch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Switch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#titlebar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TitleBar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unifiedwindow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UnifiedWindow
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="widgets">Widgets</h1>
+<p>Qlementine provides a collection of <code>QWidgets</code> to extend Qt's standard ones.</p>
+<p>More information about them coming soon. You can check them in the Sandbox application, at the moment.</p>
+<h2 id="aboutdialog">AboutDialog</h2>
+<p>A standard "About" window that you can use to quickly display basic information about your app.</p>
+<p><img alt="AboutDialog" src="../assets/images/widgets/aboutdialog.png" /></p>
+<h2 id="abstractitemlistwidget">AbstractItemListWidget</h2>
+<p>Base class for <a href="#navigationbar"><code>NavigationBar</code></a>, <a href="#navigationsidebar"><code>NavigationSidebar</code></a> and <a href="#segmentedcontrol"><code>SegmentedControl</code></a>.</p>
+<h2 id="action">Action</h2>
+<p>Improves <code>QAction</code> by adding predicates (lambda functions) to update the state.</p>
+<h2 id="actionbutton">ActionButton</h2>
+<p>Links a <code>QPushButton</code> to a <code>QAction</code>.</p>
+<h2 id="colorbutton">ColorButton</h2>
+<p>Allows to pick and display a <code>QColor</code>.</p>
+<h2 id="coloreditor">ColorEditor</h2>
+<p>Displays a <code>ColorButton</code> and the color value in an editable <code>QLineEdit</code> besides.</p>
+<p><img alt="ColorEditor" src="../assets/images/widgets/coloreditor.png" /></p>
+<h2 id="commandlinkbutton">CommandLinkButton</h2>
+<p>Improves <code>QCommandLinkButton</code> by supporting the <code>icon</code> property of <code>QAbstractButton</code>.</p>
+<p><img alt="CommandLinkButton" src="../assets/images/widgets/commandlinkbutton.png" /></p>
+<h2 id="emptystate">EmptyState</h2>
+<p>A placeholder to show when there is no content to display, such as an empty list. It stacks an icon (<code>setIcon()</code>, 48×48 by default, see <code>setIconSize()</code>), a title with the H4 text role (<code>setTitle()</code>) and a word-wrapped description with the Subtitle text role (<code>setDescription()</code>), centered vertically. Each element is hidden while it is empty. Child widgets added to it, such as a button to create the first item, are placed under the description and centered horizontally, which also works when the <code>EmptyState</code> is used as a container in Qt Designer.</p>
+<p><img alt="EmptyState" src="../assets/images/widgets/emptystate.png" /></p>
+<h2 id="expander">Expander</h2>
+<p>Container that allows to hide/show its content with a nice height animation.</p>
+<h2 id="flowlayout">FlowLayout</h2>
+<p>A layout that arranges its items from left to right and wraps them to the next row when the available width is exceeded, such as a gallery of thumbnails. Its height depends on its width, so use it in a widget placed in a <code>QScrollArea</code> with <code>setWidgetResizable(true)</code>. The horizontal and vertical spacing use the style's spacing by default and can be overridden with <code>setHorizontalSpacing()</code> and <code>setVerticalSpacing()</code>.</p>
+<h2 id="groupbox">GroupBox</h2>
+<p>A <code>QGroupBox</code> that can also show a description under its title, with <code>setDescription()</code>. The description is word-wrapped in the width of the group box, drawn with the caption text role, and the frame and the contents of the group box start below it. Without a description it behaves exactly like a <code>QGroupBox</code>.</p>
+<p><img alt="GroupBox" src="../assets/images/widgets/groupbox.png" /></p>
+<h2 id="iconselector">IconSelector</h2>
+<p>A <code>PopoverButton</code> that shows the selected icon and opens a <code>Popover</code> with a search field and a grid of every SVG icon found, recursively, in <code>iconDirectory()</code>. It defaults to the 16px qlementine-icons (<code>:/qlementine/icons/16</code>), so the icons resource must be linked, or another directory set with <code>setIconDirectory()</code>. The selected icon is stored as its resource path with <code>setIconPath()</code> and <code>iconPath()</code>, and <code>iconPathChanged()</code> is emitted when the user picks another one. The grid is filled the first time the popover opens. Typing in the search field filters the icons by their path relative to the directory, such as <code>action/add file</code>.</p>
+<p><img alt="IconSelector" src="../assets/images/widgets/iconselector.png" /></p>
+<h2 id="iconwidget">IconWidget</h2>
+<p>Widget that just shows an icon.</p>
+<h2 id="label">Label</h2>
+<p>Improves `QLabel`` by allowing text roles as with HTML (headings h1, etc.).</p>
+<p><img alt="Label" src="../assets/images/widgets/label.png" /></p>
+<h2 id="lineedit">LineEdit</h2>
+<p>Improves <code>QLineEdit</code> by allowing statuses to display feedback for user (valid, error, warning, etc.).</p>
+<p><img alt="LineEdit" src="../assets/images/widgets/lineedit.png" /></p>
+<h2 id="loadingring">LoadingRing</h2>
+<p>A modern progress ring that you can use to show that an asynchronous operation is currently running (indeterminate), or to show a progress value (determinate).</p>
+<p><img alt="LoadingRing" src="../assets/images/widgets/loadingring.png" /></p>
+<h2 id="loadingspinner">LoadingSpinner</h2>
+<p>A small widget that you can use to show that an asynchronous operation is currently running.</p>
+<p><img alt="LoadingSpinner" src="../assets/images/widgets/loadingspinner.png" /></p>
+<h2 id="menu">Menu</h2>
+<p>Improves <code>QMenu</code> by adding predicates (lambda functions) to update state.</p>
+<h2 id="navigationbar">NavigationBar</h2>
+<p>A widget that allows to switch between a range of elements, such as seen on Android.</p>
+<p><img alt="NavigationBar" src="../assets/images/widgets/navigationbar.png" /></p>
+<h2 id="navigationsidebar">NavigationSidebar</h2>
+<p>A vertical sidebar that allows to switch between a range of elements, such as seen in settings windows. It extends <a href="#navigationbar"><code>NavigationBar</code></a>.</p>
+<ul>
+<li>Top items (<code>addItem</code>) and bottom items (<code>addBottomItem</code>) that stay pinned below the scrollable top items.</li>
+<li>Nested items (<code>addChildItem</code>), expanded and collapsed with an animation by clicking the parent, with <code>setItemExpanded</code>, or with the Left and Right arrow keys.</li>
+<li>Non-selectable sections (<code>addSection</code>) and separators (<code>addSeparator</code>, <code>addBottomSeparator</code>).</li>
+<li>Icons and badges on every item. Icons use the theme's primary (accent) color, selected or not, and the selected item is highlighted with the theme's pressed background color (<code>backgroundColorMain4</code>) with semibold text, so it stays readable with any accent color.</li>
+<li>A scroll bar, displayed when the top items don't fit.</li>
+<li>A header widget and a footer widget (<code>setHeaderWidget</code>, <code>setFooterWidget</code>) that can contain anything, such as a search field.</li>
+<li>A compact (icon-only) mode (<code>setCompact</code>, <code>toggleCompact</code>), animated, with tooltips. The header and footer widgets are hidden in compact mode: give the user another way to expand the sidebar again. Nested items are hidden too: clicking their parent opens a flyout menu that contains them, and the parent shows the selection when one of its children is selected.</li>
+<li><code>setExpandedWidth</code> to change the width when not compact.</li>
+</ul>
+<p><img alt="NavigationSidebar" src="../assets/images/widgets/navigationsidebar.png" /></p>
+<h2 id="navigationview">NavigationView</h2>
+<p>A <a href="#navigationsidebar"><code>NavigationSidebar</code></a> combined with a <code>QStackedWidget</code>: selecting an item in the sidebar shows its page. The view takes ownership of the pages.</p>
+<p>Use <code>addPage</code>, <code>addBottomPage</code>, <code>addChildPage</code> and <code>removePage</code> to manage the pages. Use <code>sidebar()</code> to add sections and separators, set the header and footer, or toggle the compact mode. <code>setAutoCompactWidth</code> makes the sidebar compact when the view is narrower than the given width. <code>setContentFooterWidget()</code> shows a widget, such as buttons, under the pages but not under the sidebar, with the background of the sidebar and a separator line on top, joined to the one next to the sidebar by a rounded corner.</p>
+<p>A separator line is drawn between the sidebar and the pages. It is hidden when the view is inside a <a href="#unifiedwindow"><code>UnifiedWindow</code></a>, or when the sidebar was moved out of the view.</p>
+<p>A complete example is available in the Showcase application: click the "NavigationView" button in the toolbar.</p>
+<h2 id="notificationbadge">NotificationBadge</h2>
+<p>A small badge to display a notification (with or without text) on another widget.</p>
+<p><img alt="NotificationBadge" src="../assets/images/widgets/notificationbadge.png" /></p>
+<h2 id="pagedots">PageDots</h2>
+<p>A row of dots that shows the current page among a number of pages, such as in a carousel. Set the number of pages with <code>setCount()</code> and the current one with <code>setCurrentIndex()</code>. Clicking a dot selects its page and emits <code>currentIndexChanged()</code>, so it can be connected directly to a <code>QStackedWidget</code>. It can be focused with <code>Tab</code>, and the arrow keys, <code>Home</code> and <code>End</code> change the page from the keyboard.</p>
+<p><img alt="PageDots" src="../assets/images/widgets/pagedots.png" /></p>
+<h2 id="pillbutton">PillButton</h2>
+<p>A fully rounded button tinted with the theme's primary color, meant for small, secondary calls to action such as "What's New". It can show an icon, a text and a notification dot with <code>setBadgeVisible()</code>.</p>
+<p><img alt="PillButton" src="../assets/images/widgets/pillbutton.png" /></p>
+<h2 id="popover">Popover</h2>
+<p>A popup-like widget that opens in a separate system window, with a drop shadow and corner radiuses (hence transparency) and an opacity animation when toggling visibility.</p>
+<p><img alt="Popover" src="../assets/images/widgets/popover.png" /></p>
+<h2 id="popoverbutton">PopoverButton</h2>
+<p>A button that opens a <code>Popover</code> when clicked.</p>
+<h2 id="rankingcontrol">RankingControl</h2>
+<p>A row of stars that lets the user rank something. Set the number of stars with <code>setMaximum()</code> (5 by default) and the current ranking with <code>setValue()</code>. Hovering a star previews the ranking and clicking it selects it, emitting <code>valueChanged()</code>. Clicking the current value again resets it to 0, unless <code>setClearEnabled(false)</code> is used. It can be focused with <code>Tab</code>, and the arrow keys, <code>Home</code> and <code>End</code> change the value from the keyboard.</p>
+<ul>
+<li><code>setHalfStepsEnabled()</code> allows to select half stars.</li>
+<li><code>setPlaceholderValue()</code> shows a dimmed ranking, such as an average, while the user hasn't ranked yet.</li>
+<li><code>setReadOnly()</code> makes the control display-only.</li>
+</ul>
+<p><img alt="RankingControl" src="../assets/images/widgets/rankingcontrol.png" /></p>
+<h2 id="roundedfocusframe">RoundedFocusFrame</h2>
+<p>Improves <code>QFocusFrame</code> by adding a corner radius property.</p>
+<h2 id="segmentedcontrol">SegmentedControl</h2>
+<p>A widget that allows to switch between a range of elements, such as seen on iOS or macOS.</p>
+<p><img alt="SegmentedControl" src="../assets/images/widgets/segmentedcontrol.png" /></p>
+<h2 id="sheet">Sheet</h2>
+<p>A modal <code>QDialog</code> without title bar that looks like a <code>Popover</code>: rounded corners, a drop shadow and an opacity animation when opening. Unlike a <code>Popover</code>, it doesn't close when clicking outside of it, and <code>exec()</code> waits for it to close. It only blocks its parent window, or the whole application when it has no parent or is stacked on another sheet. While it is open, its parent window is dimmed and blurred, unless <code>setOverlayEnabled(false)</code> is used. Sheets can be stacked: a sheet opened while another one is open dims and blurs that one instead. It shows an optional title (<code>setTitle()</code>), a content widget (<code>setContentWidget()</code>) and up to three buttons in a footer, laid out in the platform's order and hidden while their text is empty:</p>
+<ul>
+<li>The primary button (<code>setPrimaryButtonText()</code>) closes the sheet with <code>Sheet::Result::Primary</code>, which is <code>QDialog::Accepted</code>.</li>
+<li>The secondary button (<code>setSecondaryButtonText()</code>) closes it with <code>Sheet::Result::Secondary</code>.</li>
+<li>The close button (<code>setCloseButtonText()</code>) and the <code>Escape</code> key close it with <code>Sheet::Result::None</code>, which is <code>QDialog::Rejected</code>.</li>
+</ul>
+<p><code>setDefaultButton()</code> chooses the button triggered by the <code>Enter</code> key (the primary button by default), <code>setPrimaryButtonEnabled()</code> and <code>setSecondaryButtonEnabled()</code> disable them, for instance while the content is invalid, and <code>setPrimaryButtonClosesSheet(false)</code> or <code>setSecondaryButtonClosesSheet(false)</code> keep the sheet open on click, only emitting <code>primaryButtonClicked()</code> or <code>secondaryButtonClicked()</code>, so the application can validate the content before calling <code>done()</code>.</p>
+<p>For content with its own layout, such as a <code>NavigationView</code>, <code>setContentMarginsEnabled(false)</code> lets the content fill the width of the sheet, between the title and the buttons.</p>
+<p><code>Sheet::showMessage()</code> shows a sheet with a title, a word-wrapped message (plain, rich or Markdown text) and the given buttons, waits for it to close and returns the clicked button, like the static functions of <code>QMessageBox</code>.</p>
+<p><img alt="Sheet" src="../assets/images/widgets/sheet.png" /></p>
+<h2 id="statusbadgewidget">StatusBadgeWidget</h2>
+<p>Widget to display a status icon: info, warning, error, success. Available in two standard sizes.</p>
+<p><img alt="StatusBadgeWidget" src="../assets/images/widgets/badges.png" /></p>
+<h2 id="switch">Switch</h2>
+<p>The famous Switch to toggle between states.</p>
+<p><img alt="Switch" src="../assets/images/widgets/switch-checked.png" /></p>
+<h2 id="titlebar">TitleBar</h2>
+<p>A themed title bar that is part of the window content. It draws the caption buttons (minimize, maximize, close, menu) when the platform doesn't provide them, hosts an optional content widget (menu bar, search field...) and tells the window which parts of it can be used to drag the window. The content container, plain <code>QWidget</code>/<code>QFrame</code> containers and display-only widgets (<code>QLabel</code>, <code>QProgressBar</code>, <code>QLCDNumber</code>, <code>IconWidget</code>, <code>StatusBadgeWidget</code>, <code>NotificationBadge</code>) are draggable by default, any other widget placed in the title bar is interactive, unless overridden with <code>setHitTestVisible()</code>. By default the content widget starts after the leading area of the window (such as a sidebar); <code>setContentAfterLeading(false)</code> places it right after the window controls on the left instead (the traffic lights on macOS), over the leading area, which is useful for a toolbar. A <code>UnifiedWindow</code> sets it to <code>false</code> on its title bar. <code>QTabBar</code>, <code>QMenuBar</code>, <code>QToolBar</code>, <code>NavigationBar</code> and <code>SegmentedControl</code> are draggable only in their empty space, not over their tabs, items or child buttons.</p>
+<h2 id="unifiedwindow">UnifiedWindow</h2>
+<p>A top-level window whose content extends into the title bar area. It owns a <code>TitleBar</code>, a central widget and an optional <code>QStatusBar</code> (<code>setStatusBar()</code>) displayed at the bottom of the window across its whole width, under both the central widget and the leading widget. The central widget can be inset in the window with <code>setContentCornerRadius()</code> (0 by default, which keeps it square and without border): with a radius, its top and left sides have a border and its top-left corner is rounded. The title bar border is then hidden, since the inset central widget has its own border. <code>setContentInsetEdges()</code> chooses the inset sides, a side that is not inset blends into the window without border, and a corner is rounded when both of its sides are inset. The bottom side is inset when a status bar is set. When using it with a <code>NavigationSidebar</code> as leading widget, hide the sidebar border with <code>setBorderVisible(false)</code> to avoid a double line. macOS keeps the traffic lights at the top left, Windows keeps the caption buttons at the top right and supports snap layouts, and Linux draws client-side decorations following the user's button layout. A leading widget, such as a sidebar, can extend up to the top of the window: the title bar then starts after it and the caption buttons on the left are drawn over it.</p>
+<p><img alt="UnifiedWindow" src="../assets/images/widgets/unifiedwindow.png" /></p>
+
+
+
+
+
+
+
+  
+    
+  
+  
+
+
+  <aside class="md-source-file">
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Last update">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 12:00:03 UTC">December 6, 2026</span>
+  </span>
+
+    
+    
+    
+    
+  </aside>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2023 Olivier Cléro
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
