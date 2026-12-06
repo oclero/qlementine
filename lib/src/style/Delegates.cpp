@@ -20,10 +20,16 @@ ComboBoxDelegate::ComboBoxDelegate(QWidget* widget, QlementineStyle& style)
   , _qlementineStyle(&style) {}
 
 void ComboBoxDelegate::paint(QPainter* p, const QStyleOptionViewItem& opt, const QModelIndex& idx) const {
+  // The style may have been destroyed (e.g. QApplication::setStyle() was called).
+  if (!_qlementineStyle) {
+    QItemDelegate::paint(p, opt, idx);
+    return;
+  }
+
   QPainterStateGuard stateGuard(p);
   p->setRenderHint(QPainter::Antialiasing, true);
   p->setRenderHint(QPainter::SmoothPixmapTransform, true);
-  const auto& theme = _qlementineStyle ? _qlementineStyle->theme() : Theme{};
+  const auto& theme = _qlementineStyle->theme();
 
   const auto viewIsTreeView = qobject_cast<const QTreeView*>(opt.widget);
   const auto isSeparator = idx.data(Qt::AccessibleDescriptionRole).toString() == QLatin1String("separator");
@@ -32,8 +38,7 @@ void ComboBoxDelegate::paint(QPainter* p, const QStyleOptionViewItem& opt, const
 
   if (isSeparator) {
     const auto& rect = contentRect;
-    const auto& color =
-      _qlementineStyle ? _qlementineStyle->toolBarSeparatorColor() : Theme().secondaryAlternativeColorDisabled;
+    const auto& color = _qlementineStyle->toolBarSeparatorColor();
     const auto lineW = theme.borderWidth;
     constexpr auto padding = 0;
     const auto x = rect.x() + (rect.width() - lineW) / 2.;
@@ -53,9 +58,8 @@ void ComboBoxDelegate::paint(QPainter* p, const QStyleOptionViewItem& opt, const
       bgRect.setLeft(viewPadding);
     }
     const auto hPadding = theme.spacing;
-    const auto& bgColor =
-      _qlementineStyle ? _qlementineStyle->menuItemBackgroundColor(mouse) : Theme().primaryColorTransparent;
-    const auto radius = _qlementineStyle->theme().borderRadius - contentMargin / 2;
+    const auto& bgColor = _qlementineStyle->menuItemBackgroundColor(mouse);
+    const auto radius = theme.borderRadius - contentMargin / 2;
     p->setPen(Qt::NoPen);
     p->setBrush(bgColor);
     p->drawRoundedRect(bgRect, radius, radius);
@@ -72,7 +76,7 @@ void ComboBoxDelegate::paint(QPainter* p, const QStyleOptionViewItem& opt, const
     auto availableW = fgRect.width();
     auto availableX = fgRect.x();
     const auto& fgData = idx.data(Qt::ForegroundRole);
-    auto fgColor = QColor(_qlementineStyle ? _qlementineStyle->menuItemForegroundColor(mouse) : Theme().secondaryColor);
+    auto fgColor = QColor(_qlementineStyle->menuItemForegroundColor(mouse));
     if (fgData.isValid()) {
       fgColor = fgData.value<QColor>();
     }
@@ -82,7 +86,7 @@ void ComboBoxDelegate::paint(QPainter* p, const QStyleOptionViewItem& opt, const
     if (viewIsTreeView && opt.state.testFlag(QStyle::State_Selected)) {
       const auto hasChildren = opt.state.testFlag(QStyle::State_Children);
       if (hasChildren) {
-        const auto indentation = _qlementineStyle ? _qlementineStyle->pixelMetric(QStyle::PM_TreeViewIndentation) : 0;
+        const auto indentation = _qlementineStyle->pixelMetric(QStyle::PM_TreeViewIndentation);
         const auto branchIsOpen = opt.state.testFlag(QStyle::State_Open);
         const auto arrowSize = theme.iconSize;
         const auto arrowX = rect.x() - indentation;
@@ -155,7 +159,11 @@ void ComboBoxDelegate::paint(QPainter* p, const QStyleOptionViewItem& opt, const
 }
 
 QSize ComboBoxDelegate::sizeHint(const QStyleOptionViewItem& opt, const QModelIndex& idx) const {
-  const auto& theme = _qlementineStyle ? _qlementineStyle->theme() : Theme{};
+  if (!_qlementineStyle) {
+    return QItemDelegate::sizeHint(opt, idx);
+  }
+
+  const auto& theme = _qlementineStyle->theme();
 
   const auto isSeparator = idx.data(Qt::AccessibleDescriptionRole).toString() == QLatin1String("separator");
   if (isSeparator) {

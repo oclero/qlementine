@@ -6,7 +6,7 @@ set(CMAKE_BUILD_PARALLEL_LEVEL $ENV{NUMBER_OF_PROCESSORS})
 # Set project information.
 project("qlementine"
   LANGUAGES CXX
-  VERSION 1.5.2.0
+  VERSION 1.6.0.0
   DESCRIPTION "Modern QStyle for desktop Qt applications."
 )
 set(PROJECT_COPYRIGHT "© Olivier Cléro, MIT License.")
@@ -38,6 +38,11 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake")
 
 # Find Qt.
 find_package(Qt6 REQUIRED COMPONENTS Core Widgets Svg)
+if(APPLE)
+  enable_language(OBJCXX)
+elseif(NOT WIN32)
+  find_package(Qt6 OPTIONAL_COMPONENTS DBus)
+endif()
 qt_standard_project_setup(
   # REQUIRES 6.9.0
 )
