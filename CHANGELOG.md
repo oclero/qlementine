@@ -1,6 +1,6 @@
 # Changelog
 
-## Next
+## v1.6.0
 
 New features:
 
@@ -34,6 +34,8 @@ New features:
 - Add support for vertical `QSlider` and `QProgressBar`.
 - Add support for `QSlider`'s inverted appearance.
 - Add `QCalendarWidget` styling, including the calendar popup of `QDateEdit` and `QDateTimeEdit`.
+- Improve blur and drop shadow algorithms.
+- Improve `QGroupBox` and buttons contrast.
 
 Bugfixes:
 
@@ -47,6 +49,8 @@ Bugfixes:
 - Fix `QFocusFrame` around a `QSlider` being clipped at the start and end.
 - Fix a crash when a widget with a `QFocusFrame` leaves its parent window and is shown fullscreen.
 - Fix `QPushButton` text disappearing when the button is narrower than its ideal width: padding now shrinks first so the text stays visible.
+- Fix `QComboBox` popup width.
+- Fix `ColorEditor`'s `QLineEdit` width.
 
 ## v1.5.2
 
