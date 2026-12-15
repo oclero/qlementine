@@ -177,6 +177,11 @@ public:
     if (msg->hwnd != _hwnd) {
       return false;
     }
+    const auto setResult = [result](const qintptr value) {
+      if (result) {
+        *result = value;
+      }
+    };
 
     switch (msg->message) {
       // Client area covers the whole window, except the overshoot when maximized.
@@ -220,7 +225,7 @@ public:
             }
           }
         }
-        *result = 0;
+        setResult(0);
         return true;
       }
 
@@ -238,21 +243,21 @@ public:
           const auto isBottom = screenPos.y >= windowRect.bottom - frame.cy;
           if (isTop || isBottom || isLeft || isRight) {
             if (isTop && isLeft) {
-              *result = HTTOPLEFT;
+              setResult(HTTOPLEFT);
             } else if (isTop && isRight) {
-              *result = HTTOPRIGHT;
+              setResult(HTTOPRIGHT);
             } else if (isBottom && isLeft) {
-              *result = HTBOTTOMLEFT;
+              setResult(HTBOTTOMLEFT);
             } else if (isBottom && isRight) {
-              *result = HTBOTTOMRIGHT;
+              setResult(HTBOTTOMRIGHT);
             } else if (isTop) {
-              *result = HTTOP;
+              setResult(HTTOP);
             } else if (isBottom) {
-              *result = HTBOTTOM;
+              setResult(HTBOTTOM);
             } else if (isLeft) {
-              *result = HTLEFT;
+              setResult(HTLEFT);
             } else {
-              *result = HTRIGHT;
+              setResult(HTRIGHT);
             }
             return true;
           }
@@ -263,25 +268,25 @@ public:
         const auto dpr = _window.devicePixelRatioF();
         auto* titleBar = _window.titleBar();
         const auto localPos = titleBar->mapFrom(&_window, QPoint(qRound(screenPos.x / dpr), qRound(screenPos.y / dpr)));
-        *result = HTCLIENT;
+        setResult(HTCLIENT);
         if (titleBar->isVisible() && titleBar->rect().contains(localPos)) {
           if (const auto button = titleBar->captionButtonAt(localPos)) {
             switch (*button) {
               case CaptionButton::Minimize:
-                *result = HTMINBUTTON;
+                setResult(HTMINBUTTON);
                 break;
               case CaptionButton::Maximize:
-                *result = HTMAXBUTTON;
+                setResult(HTMAXBUTTON);
                 break;
               case CaptionButton::Close:
-                *result = HTCLOSE;
+                setResult(HTCLOSE);
                 break;
               case CaptionButton::Menu:
-                *result = HTSYSMENU;
+                setResult(HTSYSMENU);
                 break;
             }
           } else if (titleBar->isDragArea(localPos)) {
-            *result = HTCAPTION;
+            setResult(HTCAPTION);
           }
         }
         return true;
@@ -329,13 +334,13 @@ public:
         // Double-clicking the system menu icon closes the window.
         if (msg->message == WM_NCLBUTTONDBLCLK && *button == CaptionButton::Menu) {
           _window.close();
-          *result = 0;
+          setResult(0);
           return true;
         }
         _pressed = button;
         _window.titleBar()->setHoveredCaptionButton(button);
         _window.titleBar()->setPressedCaptionButton(button);
-        *result = 0;
+        setResult(0);
         return true;
       }
 
@@ -366,7 +371,7 @@ public:
             showMenu(POINT{GET_X_LPARAM(msg->lParam), GET_Y_LPARAM(msg->lParam)});
             break;
         }
-        *result = 0;
+        setResult(0);
         return true;
       }
 
@@ -376,7 +381,7 @@ public:
           return false;
         }
         showMenu(POINT{GET_X_LPARAM(msg->lParam), GET_Y_LPARAM(msg->lParam)});
-        *result = 0;
+        setResult(0);
         return true;
       }
 
