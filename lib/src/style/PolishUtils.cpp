@@ -111,48 +111,60 @@ void polishExternalFocusFrame(
   }
 }
 
-void polishMenu(
-  QWidget* widget, PolishedWidgetRegistry& registry, PolishedWidgetRegistry::Entry& entry, bool eventFiltersInstalled) {
-  if (auto* menu = qobject_cast<QMenu*>(widget)) {
-    menu->setBackgroundRole(QPalette::NoRole);
-    menu->setAutoFillBackground(false);
-    menu->setAttribute(Qt::WA_TranslucentBackground, true);
-    menu->setAttribute(Qt::WA_OpaquePaintEvent, false);
-    menu->setAttribute(Qt::WA_NoSystemBackground, true);
-    menu->setWindowFlag(Qt::FramelessWindowHint, true);
-    menu->setWindowFlag(Qt::NoDropShadowWindowHint, true);
-    menu->setProperty("_q_windowsDropShadow", false);
+QMenu* prepareMenu(QWidget* widget) {
+  auto* menu = qobject_cast<QMenu*>(widget);
+  if (!menu)
+    return nullptr;
 
-    // Place the QMenu correctly by making up for the drop shadow margins.
-    if (!eventFiltersInstalled) {
-      auto* eventFilter = new MenuEventFilter(menu);
-      registry.rememberEventFilter(entry, eventFilter);
-    }
+  const auto flags = menu->windowFlags() | Qt::FramelessWindowHint | Qt::NoDropShadowWindowHint;
+  if (menu->windowFlags() != flags) {
+    menu->setWindowFlags(flags);
+  }
+  return menu;
+}
+
+void polishMenu(
+  QMenu* menu, PolishedWidgetRegistry& registry, PolishedWidgetRegistry::Entry& entry, bool eventFiltersInstalled) {
+  menu->setBackgroundRole(QPalette::NoRole);
+  menu->setAutoFillBackground(false);
+  menu->setAttribute(Qt::WA_TranslucentBackground, true);
+  menu->setAttribute(Qt::WA_OpaquePaintEvent, false);
+  menu->setAttribute(Qt::WA_NoSystemBackground, true);
+  menu->setProperty("_q_windowsDropShadow", false);
+
+  // Place the QMenu correctly by making up for the drop shadow margins.
+  if (!eventFiltersInstalled) {
+    auto* eventFilter = new MenuEventFilter(menu);
+    registry.rememberEventFilter(entry, eventFilter);
   }
 }
 
-void polishComboBoxPopup(
-  QWidget* widget, PolishedWidgetRegistry& registry, PolishedWidgetRegistry::Entry& entry, bool eventFiltersInstalled) {
-  if (auto* itemView = qobject_cast<QAbstractItemView*>(widget)) {
-    auto* popup = itemView->parentWidget();
-    auto isComboBoxPopupContainer = popup && popup->inherits("QComboBoxPrivateContainer");
-    if (isComboBoxPopupContainer) {
-      popup->setAttribute(Qt::WA_TranslucentBackground, true);
-      popup->setAttribute(Qt::WA_OpaquePaintEvent, false);
-      popup->setAttribute(Qt::WA_NoSystemBackground, true);
-      popup->setWindowFlag(Qt::FramelessWindowHint, true);
-      popup->setWindowFlag(Qt::NoDropShadowWindowHint, true);
-      popup->setProperty("_q_windowsDropShadow", false);
+QAbstractItemView* prepareComboBoxPopup(QWidget* widget) {
+  auto* view = qobject_cast<QAbstractItemView*>(widget);
+  auto* popup = view ? view->parentWidget() : nullptr;
+  if (!popup || !popup->inherits("QComboBoxPrivateContainer"))
+    return nullptr;
 
-      // The space for the shadow is given by the popup's frame width (see SE_ShapedFrameContents).
+  popup->setAttribute(Qt::WA_TranslucentBackground, true);
+  popup->setAttribute(Qt::WA_OpaquePaintEvent, false);
+  popup->setAttribute(Qt::WA_NoSystemBackground, true);
+  const auto flags = popup->windowFlags() | Qt::FramelessWindowHint | Qt::NoDropShadowWindowHint;
+  if (popup->windowFlags() != flags) {
+    popup->setWindowFlags(flags);
+  }
+  popup->setProperty("_q_windowsDropShadow", false);
 
-      itemView->viewport()->setAutoFillBackground(false);
-      if (!eventFiltersInstalled) {
-        if (auto* comboBox = findFirstParentOfType<QComboBox>(itemView)) {
-          registry.rememberEventFilter(entry, new ComboboxItemViewFilter(comboBox, itemView));
-        }
-      }
-    }
+  // The popup's frame width reserves space for the shadow (see SE_ShapedFrameContents).
+  if (auto* viewport = view->viewport()) {
+    viewport->setAutoFillBackground(false);
+  }
+  return view;
+}
+
+void installComboBoxPopupFilter(
+  QAbstractItemView* view, PolishedWidgetRegistry& registry, PolishedWidgetRegistry::Entry& entry) {
+  if (auto* comboBox = findFirstParentOfType<QComboBox>(view)) {
+    registry.rememberEventFilter(entry, new ComboboxItemViewFilter(comboBox, view));
   }
 }
 
@@ -218,7 +230,9 @@ void unpolishComboBoxPopup(QWidget* widget) {
       if (itemView->inherits("QTreeView")) {
         itemView->setMinimumHeight(0);
       }
-      itemView->viewport()->setAutoFillBackground(true);
+      if (auto* viewport = itemView->viewport()) {
+        viewport->setAutoFillBackground(true);
+      }
     }
   }
 }

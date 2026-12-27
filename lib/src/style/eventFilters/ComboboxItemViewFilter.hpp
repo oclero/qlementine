@@ -14,6 +14,7 @@
 #include <QTreeView>
 #include <QAbstractItemView>
 #include <QChildEvent>
+#include <QPointer>
 #include <QScreen>
 
 #include <utility>
@@ -51,7 +52,7 @@ public:
     comboBoxPopup->installEventFilter(this);
     _comboBox->installEventFilter(this);
 
-    if (const auto* treeView = qobject_cast<QTreeView*>(_view)) {
+    if (const auto* treeView = qobject_cast<QTreeView*>(_view.data())) {
       QObject::connect(treeView, &QTreeView::expanded, this, &ComboboxItemViewFilter::fitPopupHeightToTree);
       QObject::connect(treeView, &QTreeView::collapsed, this, &ComboboxItemViewFilter::fitPopupHeightToTree);
     }
@@ -61,20 +62,10 @@ public:
 
 protected:
   bool eventFilter(QObject* watchedObject, QEvent* evt) override {
+    if (!_comboBox)
+      return false;
+
     switch (evt->type()) {
-      case QEvent::Type::ChildAdded: {
-        if (watchedObject == _comboBox) {
-          const auto* childEvent = static_cast<QChildEvent*>(evt);
-          const auto* child = childEvent->child();
-          if (child == _comboBox->view()) {
-            if (auto* qlementine = qobject_cast<QlementineStyle*>(_comboBox->style())) {
-              if (isDefaultItemDelegate(_comboBox->itemDelegate())) {
-                _comboBox->setItemDelegate(new ComboBoxDelegate(_comboBox, *qlementine));
-              }
-            }
-          }
-        }
-      } break;
       case QEvent::Type::Show:
         fixViewGeometry();
         break;
@@ -91,11 +82,9 @@ protected:
 
 private:
   void fixViewGeometry() const {
-    if (!_comboBox)
-      return;
-
-    auto* view = _comboBox->view();
-    if (!view)
+    // QSS can polish the view before QComboBox has finished constructing
+    // its popup. Calling QComboBox::view() here would create another popup.
+    if (!_comboBox || !_view)
       return;
 
     const auto* qlementineStyle = qobject_cast<QlementineStyle*>(_comboBox->style());
@@ -103,32 +92,31 @@ private:
       return;
 
     const auto& theme = qlementineStyle->theme();
-    const auto isTreeView = view->inherits("QTreeView");
+    const auto* treeView = qobject_cast<const QTreeView*>(_view.data());
     const auto hMargin = qlementineStyle->pixelMetric(QStyle::PM_MenuHMargin);
     const auto shadowWidth = theme.spacing;
     const auto borderWidth = theme.borderWidth;
 
     // Width.
-    const auto absoluteMinWidth = theme.controlHeightLarge * (isTreeView ? 2 : 1);
+    const auto absoluteMinWidth = theme.controlHeightLarge * (treeView ? 2 : 1);
     const auto absoluteMaxWidth = theme.controlHeightLarge * 24;
-    const auto* treeView = qobject_cast<const QTreeView*>(view);
-    const auto contentWidth = treeView ? treeContentWidth(treeView) : view->sizeHintForColumn(0);
+    const auto contentWidth = treeView ? treeContentWidth(treeView) : _view->sizeHintForColumn(0);
     const auto width = std::min(absoluteMaxWidth, std::max({
                                                     _comboBox->width(),
                                                     contentWidth,
                                                     absoluteMinWidth,
                                                   }))
                        + shadowWidth * 2 + hMargin * 2 + borderWidth * 2;
-    view->setFixedWidth(width);
+    _view->setFixedWidth(width);
 
     // Height: only a minimum for trees, so that collapsed trees remain usable.
     // QComboBox::showPopup() takes the container's minimum size into account.
-    if (isTreeView) {
-      view->setMinimumHeight(theme.controlHeightLarge * 5);
+    if (treeView) {
+      _view->setMinimumHeight(theme.controlHeightLarge * 5);
     }
 
     // Only fix the width: resizing the height here would override QComboBox::showPopup().
-    if (auto* popup = view->parentWidget()) {
+    if (auto* popup = _view->parentWidget()) {
       const auto margins = popup->contentsMargins();
       const auto popupWidth = width + margins.left() + margins.right();
       if (popup->width() != popupWidth) {
@@ -174,7 +162,7 @@ private:
 
   // QComboBox doesn't resize its popup when a tree branch is expanded or collapsed.
   void fitPopupHeightToTree() const {
-    const auto* treeView = qobject_cast<QTreeView*>(_view);
+    const auto* treeView = qobject_cast<QTreeView*>(_view.data());
     auto* popup = _view ? _view->parentWidget() : nullptr;
     if (!treeView || !popup || !popup->isVisible() || !_comboBox)
       return;
@@ -206,8 +194,8 @@ private:
     popup->setGeometry(geometry);
   }
 
-  QComboBox* _comboBox{ nullptr };
-  QAbstractItemView* _view{ nullptr };
+  QPointer<QComboBox> _comboBox;
+  QPointer<QAbstractItemView> _view;
 };
 
 class ComboboxFilter : public QObject {
@@ -225,6 +213,9 @@ public:
   }
 
   bool eventFilter(QObject* watchedObject, QEvent* evt) override {
+    if (!_comboBox)
+      return false;
+
     switch (evt->type()) {
       // This is the only way we found to know when the QComboBox's view has changed.
       case QEvent::ChildAdded: {
@@ -262,6 +253,6 @@ public:
   }
 
 private:
-  QComboBox* _comboBox{ nullptr };
+  QPointer<QComboBox> _comboBox;
 };
 } // namespace oclero::qlementine

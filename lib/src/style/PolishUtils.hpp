@@ -5,6 +5,8 @@
 
 #include "PolishedWidgetRegistry.hpp"
 
+class QAbstractItemView;
+class QMenu;
 class QObject;
 class QWidget;
 
@@ -22,11 +24,15 @@ void polishCommonWidget(QWidget* widget);
 void polishExternalFocusFrame(
   QWidget* widget, PolishedWidgetRegistry& registry, PolishedWidgetRegistry::Entry& entry, bool eventFiltersInstalled);
 
-void polishMenu(
-  QWidget* widget, PolishedWidgetRegistry& registry, PolishedWidgetRegistry::Entry& entry, bool eventFiltersInstalled);
+QMenu* prepareMenu(QWidget* widget);
 
-void polishComboBoxPopup(
-  QWidget* widget, PolishedWidgetRegistry& registry, PolishedWidgetRegistry::Entry& entry, bool eventFiltersInstalled);
+void polishMenu(
+  QMenu* menu, PolishedWidgetRegistry& registry, PolishedWidgetRegistry::Entry& entry, bool eventFiltersInstalled);
+
+QAbstractItemView* prepareComboBoxPopup(QWidget* widget);
+
+void installComboBoxPopupFilter(
+  QAbstractItemView* view, PolishedWidgetRegistry& registry, PolishedWidgetRegistry::Entry& entry);
 
 void polishVerticalCompression(QWidget* widget);
 
