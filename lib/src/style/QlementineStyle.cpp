@@ -5335,6 +5335,9 @@ void QlementineStyle::polish(QWidget* w) {
 
   QCommonStyle::polish(w);
 
+  auto* menu = prepareMenu(w);
+  auto* comboBoxPopupView = prepareComboBoxPopup(w);
+
   // Ensure we only polish a widget once, otherwise we might
   // end up with multiple event filters on the same widget.
   auto& polishedWidgetInfo = _impl->polishedWidgets.ensure(w);
@@ -5345,8 +5348,12 @@ void QlementineStyle::polish(QWidget* w) {
   polishLineEditIconButton(*this, _impl->animations, w, polishedWidgetInfo, eventFiltersInstalled);
   polishCommonWidget(w);
   polishExternalFocusFrame(w, _impl->polishedWidgets, polishedWidgetInfo, eventFiltersInstalled);
-  polishMenu(w, _impl->polishedWidgets, polishedWidgetInfo, eventFiltersInstalled);
-  polishComboBoxPopup(w, _impl->polishedWidgets, polishedWidgetInfo, eventFiltersInstalled);
+  if (menu) {
+    polishMenu(menu, _impl->polishedWidgets, polishedWidgetInfo, eventFiltersInstalled);
+  }
+  if (comboBoxPopupView && !eventFiltersInstalled) {
+    installComboBoxPopupFilter(comboBoxPopupView, _impl->polishedWidgets, polishedWidgetInfo);
+  }
   polishVerticalCompression(w);
   polishMouseWheelBlocker(w, _impl->polishedWidgets, polishedWidgetInfo, eventFiltersInstalled);
   polishComboBox(*this, w, _impl->polishedWidgets, polishedWidgetInfo, eventFiltersInstalled);
